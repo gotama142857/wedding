@@ -69,21 +69,26 @@
   <header class="hero" id="top">
     <div class="hero__media" id="heroMedia"></div>
     <div class="hero__watermark" aria-hidden="true">囍</div>
-    <div class="hero__frame" aria-hidden="true"></div>
+    <div class="hero__frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
     <div class="hero__content">
-      <p class="hero__eyebrow hero-in" style="--i:0">Save the date</p>
+      <p class="hero__eyebrow hero-in" style="--i:0">Save the date <span aria-hidden="true">·</span> <span data-bind="ceremony"></span></p>
       <h1 class="hero__names">
         <span class="split" data-split data-bind="firstName"></span>
         <span class="hero__amp hero-in" style="--i:6">&amp;</span>
         <span class="split" data-split data-bind="secondName"></span>
       </h1>
-      <div class="hero__date hero-in" style="--i:10">
-        <span data-bind="weekday"></span>
-        <strong data-bind="day"></strong>
-        <span data-bind="monthYear"></span>
-      </div>
       <p class="hero__lunar hero-in" style="--i:12" data-bind="lunar"></p>
+    </div>
+
+    <!-- Ngày cưới dạng con dấu tròn: chữ chạy vòng quanh, ngày lớn ở giữa -->
+    <div class="hero__stamp hero-in" style="--i:10" role="img" data-bind-label="stampLabel">
+      <svg class="hero__ring" viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="heroRing" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" /></defs>
+        <text textLength="292" lengthAdjust="spacing"><textPath href="#heroRing" data-bind="stampText"></textPath></text>
+      </svg>
+      <span class="hero__stamp-day" data-bind="day" aria-hidden="true"></span>
+      <span class="hero__stamp-my" data-bind="monthYear" aria-hidden="true"></span>
     </div>
 
     <a class="hero__scroll hero-in" style="--i:14" href="#invite" aria-label="Cuộn xuống">

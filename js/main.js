@@ -67,8 +67,12 @@
       .map((l) => `<span class="photo-band__line">${esc(l)}</span>`)
       .join(" "),
     rsvpDeadline: esc(W.rsvp.deadline),
+    // Chữ chạy vòng quanh con dấu ngày cưới ở trang bìa
+    stampText: esc(`${md.weekday} • ${md.day} . ${md.month} . ${md.year} • Save the date •`.toLocaleUpperCase("vi")),
+    stampLabel: esc(`Ngày cưới: ${md.weekday}, ${dateDots(mainDate)}`),
   };
   $$("[data-bind]").forEach((el) => (el.innerHTML = binds[el.dataset.bind] ?? ""));
+  $$("[data-bind-label]").forEach((el) => el.setAttribute("aria-label", binds[el.dataset.bindLabel] ?? ""));
   document.title = W.meta.title;
   $('meta[name="description"]').content = W.meta.description;
   if (guest) {

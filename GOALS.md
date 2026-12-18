@@ -70,14 +70,14 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 2. Trang bìa
 `header.hero#top` · ~dòng 62
 
-- [ ] Tên cô dâu chú rể chữ lớn, hiện từng ký tự
-- [ ] Ảnh bìa vào bằng mask/reveal rồi chuyển động chậm (`coverPhoto.src` desktop, `.mobile` điện thoại)
-- [ ] Ngày cưới trình bày như con dấu hoặc tờ lịch nhỏ
-- [ ] Chữ 囍 watermark parallax, chỉ báo cuộn xuống tinh tế
-- [ ] Tên đứng trước đổi theo `?nha=` (logic đã có)
+- [x] Tên cô dâu chú rể chữ lớn, hiện từng ký tự
+- [x] Ảnh bìa vào bằng mask/reveal rồi chuyển động chậm (`coverPhoto.src` desktop, `.mobile` điện thoại)
+- [x] Ngày cưới trình bày như con dấu hoặc tờ lịch nhỏ
+- [x] Chữ 囍 watermark parallax, chỉ báo cuộn xuống tinh tế
+- [x] Tên đứng trước đổi theo `?nha=` (logic đã có)
 
 **Xong khi:** có điểm nhấn riêng, đúng cả 3 kiểu link, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 3. Thiệp mời
 `section.invite#invite` · ~dòng 89
