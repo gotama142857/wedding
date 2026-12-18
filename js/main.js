@@ -493,21 +493,6 @@
   }
 
   // ============================================================
-  //  Đếm ngược
-  // ============================================================
-  const target = new Date(mainDate).getTime();
-  const cd = Object.fromEntries($$("[data-cd]").map((el) => [el.dataset.cd, el]));
-  const tick = () => {
-    let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-    const d = Math.floor(s / 86400); s -= d * 86400;
-    const h = Math.floor(s / 3600); s -= h * 3600;
-    const m = Math.floor(s / 60); s -= m * 60;
-    cd.d.textContent = d; cd.h.textContent = pad(h); cd.m.textContent = pad(m); cd.s.textContent = pad(s);
-  };
-  tick();
-  setInterval(tick, 1000);
-
-  // ============================================================
   //  RSVP
   // ============================================================
   const form = $("#rsvpForm");

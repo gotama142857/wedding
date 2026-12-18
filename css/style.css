@@ -513,30 +513,6 @@ body.is-opened .split .ch {
 .photo-band__sign::before { content: "— "; letter-spacing: 0; }
 
 /* ============================================================
-   ĐẾM NGƯỢC
-   ============================================================ */
-.countdown-band {
-  position: relative; z-index: 1; text-align: center; color: #fff;
-  padding: clamp(2.75rem, 6vw, 4rem) 1.25rem;
-  background: radial-gradient(120% 140% at 50% 0%, var(--red-2) 0%, var(--red) 45%, var(--red-deep) 100%);
-  overflow: hidden;
-}
-.countdown-band .band-bg::after { background: linear-gradient(180deg, rgba(150, 16, 24, 0.84), rgba(95, 8, 14, 0.9)); }
-.countdown-band.has-bg::before { display: none; }
-.countdown-band::before {
-  content: "囍"; position: absolute; right: -4%; top: 50%; transform: translateY(-50%);
-  font: 400 clamp(14rem, 40vw, 26rem)/1 var(--f-han); color: #fff; opacity: 0.05;
-}
-.countdown { position: relative; display: flex; justify-content: center; margin-top: 1.25rem; }
-.countdown > div { padding: 0 clamp(1rem, 4.5vw, 3rem); }
-.countdown > div + div { border-left: 1px solid rgba(255, 255, 255, 0.22); }
-.countdown strong {
-  display: block; font: 300 clamp(2.4rem, 8vw, 4rem)/1 var(--f-display);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.countdown span { display: block; margin-top: 0.7rem; font: 500 10px/1 var(--f-sans); letter-spacing: 0.3em; text-transform: uppercase; color: rgba(255, 255, 255, 0.7); }
-
-/* ============================================================
    SỰ KIỆN
    ============================================================ */
 .events { display: grid; border-top: 1px solid var(--line-strong); max-width: 860px; margin: 0 auto; }
@@ -906,7 +882,6 @@ body.is-opened .split .ch {
   .ev__month { font-size: 9.5px; letter-spacing: 0.15em; }
   .ev__actions { grid-column: 2; flex-direction: row; flex-wrap: wrap; }
   .field-row { grid-template-columns: 1fr; }
-  .countdown > div { padding: 0 0.9rem; }
   .invite__card::before { inset: 8px; }
   .invite__card::after { inset: 12px; }
 }

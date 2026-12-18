@@ -61,7 +61,7 @@ window.WEDDING = {
     },
   },
 
-  // Ngày giờ hiển thị khi link không có &nha= (đếm ngược, trang bìa).
+  // Ngày giờ hiển thị khi link không có &nha= (trang bìa).
   // Khi có &nha=, thiệp tự dùng sự kiện có main: true của nhà đó.
   weddingDate: "2027-03-20T11:00:00+07:00",
   weddingLunar: "Tức ngày 13 tháng 02 năm Đinh Mùi",
@@ -75,14 +75,13 @@ window.WEDDING = {
   backgrounds: {
     opening: IMG.bien1,                                          // màn mở thiệp (làm mờ)
     quote: { src: IMG.hoNui3, mobile: IMG.hoNui2, pos: "50% 45%" }, // dải trích dẫn
-    countdown: { src: IMG.bien1, pos: "50% 60%" },               // đếm ngược (phủ đỏ)
     footer: { src: IMG.hoNui1, pos: "50% 40%" },                 // chân trang (phủ đỏ sẫm)
   },
 
   quote: "Yêu nhau không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.",
 
   // host: "trai" | "gai" | "chung" (sự kiện chung hiện cho khách của cả hai nhà)
-  // main: true → sự kiện chính của nhà đó (dùng cho ngày trên thiệp & đếm ngược)
+  // main: true → sự kiện chính của nhà đó (dùng cho ngày trên thiệp)
   events: [
     {
       host: "gai",
