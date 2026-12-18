@@ -78,6 +78,7 @@
   if (guest) {
     $$("[data-guest]").forEach((el) => (el.textContent = guest)); // textContent → không chèn HTML
     document.title = `Kính mời ${guest} — ${W.meta.title}`;
+    $('meta[name="description"]').content = `Trân trọng kính mời ${guest} đến chung vui cùng gia đình chúng tôi.`;
   }
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);

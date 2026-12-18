@@ -3,6 +3,13 @@
     "api/voice.py": {
       "includeFiles": "js/config.js",
       "maxDuration": 20
+    },
+    "api/page.py": {
+      "includeFiles": "index.html",
+      "maxDuration": 10
     }
-  }
+  },
+  "routes": [
+    { "src": "/", "dest": "/api/page" }
+  ]
 }
