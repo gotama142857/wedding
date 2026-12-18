@@ -61,7 +61,11 @@
     dateDots: dateDots(mainDate),
     lunar: esc(mainLunar ? `( ${mainLunar} )` : ""),
     inviteText: fam ? `tới dự ${esc(fam.ceremony)} của con chúng tôi` : "tới dự lễ thành hôn của chúng tôi",
-    quote: esc(W.quote),
+    // Câu trích dẫn: ngắt dòng sau dấu phẩy để chia thành các vế cân đối
+    quote: String(W.quote || "")
+      .split(/(?<=,)\s+/)
+      .map((l) => `<span class="photo-band__line">${esc(l)}</span>`)
+      .join(" "),
     rsvpDeadline: esc(W.rsvp.deadline),
   };
   $$("[data-bind]").forEach((el) => (el.innerHTML = binds[el.dataset.bind] ?? ""));
@@ -194,15 +198,6 @@
       </article>`;
     })
     .join("");
-
-  // Chuyện tình
-  if (W.story?.length) {
-    const list = $("#storyList");
-    list.setAttribute("data-reveal-group", "");
-    list.innerHTML = W.story
-      .map((s) => `<li><span class="timeline__date">${esc(s.date)}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`)
-      .join("");
-  } else $("#story").remove();
 
   // ============================================================
   //  Album theo concept

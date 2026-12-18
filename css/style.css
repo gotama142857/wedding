@@ -369,16 +369,41 @@ body.is-opened .split .ch {
 
 .photo-band {
   position: relative; z-index: 1; overflow: hidden; color: #fff; text-align: center;
-  min-height: clamp(400px, 72vh, 680px); display: grid; place-items: center; padding: 4rem 1.5rem;
+  min-height: clamp(380px, 64vh, 600px); display: grid; place-items: center; padding: 4rem 1.5rem;
   background: radial-gradient(120% 140% at 50% 0%, var(--red-2) 0%, var(--red) 45%, var(--red-deep) 100%);
 }
-.photo-band .band-bg::after { background: linear-gradient(180deg, rgba(25, 6, 8, 0.3), rgba(25, 6, 8, 0.6)); }
-.photo-band__quote {
-  margin: 0 auto; max-width: 760px;
-  font: italic 300 clamp(1.6rem, 4.4vw, 2.8rem)/1.35 var(--f-display); text-shadow: 0 2px 24px rgba(0, 0, 0, 0.3);
+.photo-band .band-bg::after {
+  background:
+    radial-gradient(60% 55% at 50% 50%, rgba(25, 6, 8, 0.35), transparent 75%),
+    linear-gradient(180deg, rgba(25, 6, 8, 0.32), rgba(25, 6, 8, 0.55));
 }
-.photo-band__quote::before { content: "“"; display: block; font: 400 4rem/0.6 var(--f-display); margin-bottom: 0.6rem; opacity: 0.85; }
-.photo-band__sign { margin: 1.6rem 0 0; font: 500 11px/1 var(--f-sans); letter-spacing: 0.4em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); }
+/* Khung viền đôi mảnh như thiệp in, chữ nằm gọn ở giữa */
+.photo-band__content {
+  position: relative; margin: 0 auto; width: 100%; max-width: 640px;
+  padding: clamp(2.25rem, 5vw, 3.25rem) clamp(1.5rem, 5vw, 3.5rem);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+}
+.photo-band__content::before {
+  content: ""; position: absolute; inset: 6px; border: 1px solid rgba(255, 255, 255, 0.18); pointer-events: none;
+}
+.photo-band__ornament {
+  display: flex; align-items: center; justify-content: center; gap: 0.9rem;
+  font: 1.05rem/1 var(--f-han); color: rgba(255, 255, 255, 0.85);
+}
+.photo-band__ornament::before, .photo-band__ornament::after {
+  content: ""; width: 44px; height: 1px; background: rgba(255, 255, 255, 0.5);
+}
+.photo-band__quote {
+  margin: 1.4rem auto 0;
+  font: italic 400 clamp(1.3rem, 2.9vw, 1.95rem)/1.55 var(--f-display); letter-spacing: 0.005em;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+.photo-band__line { display: block; text-wrap: balance; }
+.photo-band__sign {
+  margin: 1.5rem 0 0; font: 500 10.5px/1 var(--f-sans); letter-spacing: 0.36em; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+.photo-band__sign::before { content: "— "; letter-spacing: 0; }
 
 /* ============================================================
    ĐẾM NGƯỢC
@@ -428,25 +453,6 @@ body.is-opened .split .ch {
 .ev__venue { margin: 0.4rem 0 0; }
 .ev__addr { margin: 0; font-size: 13px; color: var(--muted); }
 .ev__actions { display: flex; flex-direction: column; gap: 0.5rem; }
-
-/* ============================================================
-   CHUYỆN TÌNH
-   ============================================================ */
-.story-section { max-width: 760px; }
-.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
-.timeline::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
-.timeline li { position: relative; width: 50%; padding: 0 clamp(1.25rem, 4vw, 2.5rem) clamp(1.5rem, 4vw, 2.5rem); }
-.timeline li:nth-child(odd) { text-align: right; }
-.timeline li:nth-child(even) { margin-left: 50%; }
-.timeline li::after {
-  content: ""; position: absolute; top: 0.55rem; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--paper); border: 1px solid var(--red); box-shadow: 0 0 0 4px var(--paper);
-}
-.timeline li:nth-child(odd)::after { right: -5px; }
-.timeline li:nth-child(even)::after { left: -4px; }
-.timeline__date { font: 500 11px/1.4 var(--f-sans); letter-spacing: 0.25em; color: var(--red); }
-.timeline h3 { margin: 0.2rem 0 0.25rem; font: 400 1.45rem/1.2 var(--f-display); }
-.timeline p { margin: 0; color: var(--muted); }
 
 /* ============================================================
    ALBUM THEO CONCEPT
@@ -646,18 +652,18 @@ body.is-opened .split .ch {
    CHÂN TRANG
    ============================================================ */
 .footer {
-  text-align: center; color: #fff; padding: clamp(3.5rem, 8vw, 5rem) 1.25rem clamp(4.5rem, 9vw, 5.5rem);
+  text-align: center; color: #fff; padding: clamp(2rem, 4.5vw, 2.75rem) 1.25rem;
   background: radial-gradient(120% 120% at 50% 100%, var(--red-2) 0%, var(--red) 40%, var(--red-deep) 100%);
   overflow: hidden;
 }
-.footer .band-bg::after { background: linear-gradient(180deg, rgba(110, 10, 17, 0.86), rgba(55, 4, 8, 0.93)); }
-.footer__seal {
-  width: 54px; height: 54px; margin: 0 auto 1.25rem; border-radius: 50%; display: grid; place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.5); font: 1.7rem/1 var(--f-han);
+.footer .band-bg::after { background: linear-gradient(180deg, rgba(110, 10, 17, 0.88), rgba(55, 4, 8, 0.94)); }
+.footer__names {
+  margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 1rem;
+  font: italic 400 clamp(1.45rem, 3.6vw, 1.85rem)/1.2 var(--f-display);
 }
-.footer__names { margin: 0; font: italic 300 clamp(2.2rem, 7vw, 3.4rem)/1.1 var(--f-display); }
-.footer__date { margin: 0.9rem 0 0; font: 500 11px/1 var(--f-sans); letter-spacing: 0.4em; color: rgba(255, 255, 255, 0.8); }
-.footer__thanks { margin: 1.25rem auto 0; max-width: 420px; color: rgba(255, 255, 255, 0.75); font-size: 14px; }
+.footer__dot { font: normal 0.8rem/1 var(--f-han); color: rgba(255, 255, 255, 0.6); }
+.footer__date { font: 500 10.5px/1 var(--f-sans); font-style: normal; letter-spacing: 0.34em; color: rgba(255, 255, 255, 0.8); }
+.footer__thanks { margin: 0.7rem auto 0; max-width: 460px; color: rgba(255, 255, 255, 0.62); font-size: 12.5px; line-height: 1.6; }
 
 /* ============================================================
    CÁNH HOA, NHẠC, LIGHTBOX
@@ -763,7 +769,11 @@ body.is-opened .split .ch {
    ============================================================ */
 @media (max-width: 720px) {
   .hero__media, .opening__bg, .band-bg { background-image: var(--bg-m, var(--bg-d)); }
-  .photo-band { min-height: 72svh; }
+  .photo-band { min-height: 60svh; padding: 3rem 1.25rem; }
+  .photo-band__ornament::before, .photo-band__ornament::after { width: 32px; }
+  .footer { padding-bottom: 4.25rem; } /* chừa chỗ cho nút nhạc góc phải */
+  .footer__names { flex-direction: column; gap: 0.45rem; }
+  .footer__dot { display: none; }
   .album { --slide-h: 62svh; }
   .slider__nav { display: none; }          /* điện thoại: vuốt tay */
   .slider__hint { display: inline; }
@@ -785,9 +795,6 @@ body.is-opened .split .ch {
   .ev__day { font-size: 2.6rem; }
   .ev__month { font-size: 9.5px; letter-spacing: 0.15em; }
   .ev__actions { grid-column: 2; flex-direction: row; flex-wrap: wrap; }
-  .timeline::before { left: 4px; }
-  .timeline li, .timeline li:nth-child(odd), .timeline li:nth-child(even) { width: 100%; margin-left: 0; text-align: left; padding: 0 0 1.5rem 1.75rem; }
-  .timeline li:nth-child(odd)::after, .timeline li:nth-child(even)::after { left: 0; right: auto; }
   .field-row { grid-template-columns: 1fr; }
   .countdown > div { padding: 0 0.9rem; }
   .invite__card::before { inset: 8px; }

@@ -101,10 +101,11 @@
     <!-- ============ DẢI ẢNH TRÍCH DẪN ============ -->
     <section class="photo-band" id="quoteBand">
       <div class="band-bg" data-bg="quote" data-parallax aria-hidden="true"></div>
-      <div class="photo-band__content">
-        <blockquote class="photo-band__quote" data-reveal data-bind="quote"></blockquote>
-        <p class="photo-band__sign" data-reveal data-bind="coupleText"></p>
-      </div>
+      <figure class="photo-band__content" data-reveal>
+        <span class="photo-band__ornament" aria-hidden="true">囍</span>
+        <blockquote class="photo-band__quote" data-bind="quote"></blockquote>
+        <figcaption class="photo-band__sign" data-bind="coupleText"></figcaption>
+      </figure>
     </section>
 
     <!-- ============ SỰ KIỆN ============ -->
@@ -114,15 +115,6 @@
         <h2 class="title">Lịch trình <em>ngày vui</em></h2>
       </header>
       <div class="events" id="eventList" data-reveal-group></div>
-    </section>
-
-    <!-- ============ CHUYỆN TÌNH ============ -->
-    <section class="section story-section" id="story">
-      <header class="section__head" data-reveal>
-        <p class="eyebrow">Our story</p>
-        <h2 class="title">Hành trình <em>yêu thương</em></h2>
-      </header>
-      <ol class="timeline" id="storyList"></ol>
     </section>
 
     <!-- ============ ALBUM ============ -->
@@ -215,10 +207,10 @@
 
   <footer class="footer">
     <div class="band-bg" data-bg="footer" data-parallax aria-hidden="true"></div>
-    <div class="footer__seal" data-reveal="zoom">囍</div>
-    <p class="footer__names" data-reveal data-bind="coupleText"></p>
-    <p class="footer__date" data-reveal data-bind="dateDots"></p>
-    <p class="footer__thanks" data-reveal>Cảm ơn bạn đã là một phần trong câu chuyện của chúng mình.</p>
+    <div class="footer__inner" data-reveal>
+      <p class="footer__names"><span data-bind="coupleText"></span><span class="footer__dot" aria-hidden="true">囍</span><span class="footer__date" data-bind="dateDots"></span></p>
+      <p class="footer__thanks">Cảm ơn bạn đã là một phần trong câu chuyện của chúng mình.</p>
+    </div>
   </footer>
 
   <!-- ============ HỘP THOẠI MỪNG CƯỚI ============ -->

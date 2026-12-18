@@ -128,12 +128,6 @@ window.WEDDING = {
     },
   ],
 
-  story: [
-    { date: "09/2019", title: "Lần đầu gặp gỡ", text: "Một buổi workshop kiến trúc – công nghệ, hai người ngồi cạnh nhau một cách tình cờ." },
-    { date: "02/2020", title: "Buổi hẹn đầu tiên", text: "Ly cà phê muối ở góc phố quen, câu chuyện kéo dài đến tận khuya." },
-    { date: "12/2025", title: "Lời cầu hôn", text: "Dưới bầu trời Đà Lạt se lạnh, anh hỏi và em nói “Có”." },
-  ],
-
   // Album theo concept. Concept chưa có ảnh sẽ tự ẩn; không còn concept nào → ẩn cả phần Album.
   gallery: [
     { name: "Studio Cổ Điển", type: "Studio", note: "", photos: [] },
