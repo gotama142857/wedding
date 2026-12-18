@@ -172,13 +172,13 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 8. Mừng cưới & chân trang
 `section#gifts` + hộp thoại (~dòng 204, 230) · `footer.footer` (~dòng 222)
 
-- [ ] Bao lì xì mở ra, thẻ ngân hàng rút ra từ bao
-- [ ] QR (nếu có) và nút sao chép số tài khoản có phản hồi rõ
-- [ ] Chân trang: lời cảm ơn, tên hai người chữ script, chữ 囍 lớn
-- [ ] Chừa chỗ cho nút nhạc ở góc phải dưới
+- [x] Bao lì xì mở ra, thẻ ngân hàng rút ra từ bao
+- [x] QR (nếu có) và nút sao chép số tài khoản có phản hồi rõ
+- [x] Chân trang: lời cảm ơn, tên hai người chữ script, chữ 囍 lớn
+- [x] Chừa chỗ cho nút nhạc ở góc phải dưới
 
 **Xong khi:** sao chép STK chạy, kết trang trọn vẹn, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ---
 

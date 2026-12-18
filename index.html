@@ -256,8 +256,11 @@
       <div data-reveal="zoom" class="gift-trigger-wrap">
         <button class="lixi" id="giftOpen" aria-haspopup="dialog" aria-controls="giftModal">
           <span class="lixi__env">
+            <span class="lixi__card" aria-hidden="true">囍</span>
+            <span class="lixi__front"></span>
             <span class="lixi__flap"></span>
             <span class="lixi__seal">囍</span>
+            <span class="lixi__shine" aria-hidden="true"></span>
           </span>
           <span class="lixi__label">Mở hộp mừng cưới</span>
         </button>
@@ -268,8 +271,12 @@
   <footer class="footer">
     <div class="band-bg" data-bg="footer" data-parallax aria-hidden="true"></div>
     <div class="footer__inner" data-reveal>
-      <p class="footer__names"><span data-bind="coupleText"></span><span class="footer__dot" aria-hidden="true">囍</span><span class="footer__date" data-bind="dateDots"></span></p>
+      <span class="footer__han" aria-hidden="true">囍</span>
+      <p class="footer__script">Trân trọng cảm ơn</p>
+      <p class="footer__names" data-bind="coupleText"></p>
+      <p class="footer__date" data-bind="dateDots"></p>
       <p class="footer__thanks">Cảm ơn bạn đã là một phần trong câu chuyện của chúng mình.</p>
+      <a class="footer__top" href="#top">Về đầu thiệp <span aria-hidden="true">↑</span></a>
     </div>
   </footer>
 
@@ -281,6 +288,7 @@
       <h3 class="title" id="giftModalTitle">Gửi <em>yêu thương</em></h3>
       <p class="modal__lead">Cảm ơn tấm lòng của bạn dành cho chúng mình.</p>
       <div class="gifts" id="giftList"></div>
+      <p class="gift-toast" id="giftToast" role="status"></p>
     </div>
   </div>
 

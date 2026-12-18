@@ -416,25 +416,36 @@
   // ============================================================
   const modal = $("#giftModal");
   if (W.gifts?.enabled) {
+    // Số tài khoản hiển thị theo nhóm 4 số cho dễ đọc; khi sao chép vẫn là số liền
+    const group4 = (n) => String(n).replace(/\s+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
     $("#giftList").innerHTML = W.gifts.accounts
       .map(
         (a, i) => `<div class="gift" style="--i:${i}">
-          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)}" loading="lazy" />` : `<div class="gift__qr gift__qr--empty">MÃ QR</div>`}
-          <div class="gift__bank">${esc(a.bank)}</div>
-          <p class="gift__owner">${esc(a.owner)}</p>
-          <p class="gift__number">${esc(a.number)}</p>
-          <button class="btn btn--sm" data-copy="${esc(a.number)}">Sao chép số tài khoản</button>
+          <div class="gift__card">
+            <div class="gift__top"><span class="gift__bank">${esc(a.bank)}</span><span class="gift__chip" aria-hidden="true"></span></div>
+            <p class="gift__number">${esc(group4(a.number))}</p>
+            <p class="gift__owner">${esc(a.owner)}</p>
+          </div>
+          <div class="gift__pocket" aria-hidden="true"></div>
+          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)}" loading="lazy" />` : ""}
+          <button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>
         </div>`
       )
       .join("");
+    const toast = $("#giftToast");
+    let toastTimer;
     $("#giftList").addEventListener("click", async (ev) => {
       const btn = ev.target.closest("[data-copy]");
       if (!btn) return;
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        const old = btn.textContent;
+        btn.classList.add("is-copied");
         btn.textContent = "Đã sao chép ✓";
-        setTimeout(() => (btn.textContent = old), 1800);
+        toast.textContent = `Đã sao chép số tài khoản ${btn.dataset.bank}`;
+        toast.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("is-show"), 2200);
+        setTimeout(() => { btn.classList.remove("is-copied"); btn.textContent = "Sao chép số tài khoản"; }, 2200);
       } catch {
         prompt("Sao chép số tài khoản:", btn.dataset.copy);
       }
@@ -449,9 +460,15 @@
       if (!modal.classList.contains("is-open")) return;
       modal.classList.remove("is-open");
       document.body.classList.remove("is-locked");
+      giftBtn.classList.remove("is-opening");
       giftBtn.focus();
     };
-    giftBtn.addEventListener("click", openModal);
+    // Bấm bao lì xì: nắp mở, thiệp ló lên một nhịp rồi mới hiện hộp mừng cưới
+    giftBtn.addEventListener("click", () => {
+      if (reduceMotion) return openModal();
+      giftBtn.classList.add("is-opening");
+      setTimeout(openModal, 700);
+    });
     modal.addEventListener("click", (ev) => (ev.target === modal || ev.target.closest("[data-close]")) && closeModal());
     document.addEventListener("keydown", (ev) => ev.key === "Escape" && closeModal());
   } else {
