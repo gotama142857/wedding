@@ -11,7 +11,7 @@
 const IMG = {
   // Ảnh chính thức (assets/images/official/). Ngang 1086×724, dọc 724×1086.
   coXa:           "assets/images/official/03FF819A-DF67-4106-9561-44B5812CE518_1_105_c.jpeg", // dọc   — đồng cỏ, hai người nhỏ giữa khung
-  studioHoaGiay:  "assets/images/official/0A86CCFF-0044-4B94-8E8F-EFD3ECFCB8A9_1_105_c.jpeg", // dọc   — studio trắng, hoa giấy rơi
+  studioHoaGiay:  "assets/images/official/HIEN HO/60X90 (2).jpg", // dọc   — studio trắng, hoa giấy rơi
   bienGioHoa:     "assets/images/official/11798D63-B715-4E05-BE87-8B59E2BC34A6_1_105_c.jpeg", // dọc   — biển hoàng hôn, cô dâu giơ hoa
   coDau:          "assets/images/official/2260ED9C-35F4-4C7C-A0D2-B7D98AB788B4_1_105_c.jpeg", // dọc   — chân dung cô dâu (studio trắng)
   phongDenChum:   "assets/images/official/27DF8FDE-4D9F-4DDB-9C55-6F7FFB6C359A_1_105_c.jpeg", // dọc   — phòng đèn chùm, nắng hồng
@@ -35,7 +35,7 @@ const IMG = {
   bienVoanBay:    "assets/images/official/DEDE4909-CB95-4298-9A97-D537003CD09C_1_105_c.jpeg", // dọc   — biển, bế nhau, voan bay, nhiều trời
   bienHoangHon:   "assets/images/official/EA898F53-68CD-48BA-A3C4-6EA6D1896CF0_1_105_c.jpeg", // ngang — biển hoàng hôn, ngước nhìn trời
   bienGioHoa2:    "assets/images/official/EAD3E848-0E77-48A4-B7F3-070651F967A4_1_105_c.jpeg", // dọc   — biển, giơ hoa
-  studioNgoi:     "assets/images/official/ED112D0A-B51D-4D8A-8670-44399BA181EA_1_105_c.jpeg", // dọc   — studio trắng, chú rể đứng sau cô dâu ngồi
+  studioNgoi:     "assets/images/official/HIEN HO/15X21 (5).jpg", // dọc   — studio trắng, chú rể đứng sau cô dâu ngồi
   bienDatTay:     "assets/images/official/ED43C63E-1150-4334-B3E3-F3EF7FFA803F_1_105_c.jpeg", // ngang — biển, dắt tay, cả hai cười
 };
 
@@ -95,7 +95,7 @@ window.WEDDING = {
   // Ngày âm lịch (lunar) bên dưới là ví dụ — hãy đối chiếu lại với lịch âm trước khi gửi thiệp.
 
   // Ảnh bìa: máy tính dùng ảnh ngang, điện thoại dùng ảnh dọc. Để "" → trang bìa dạng chữ trên nền giấy.
-  coverPhoto: { src: IMG.hoTroiXanh, mobile: IMG.bienVoanBay, pos: "40% 70%" },
+  coverPhoto: { src: "assets/images/official/cover-dong-co.jpg", mobile: "assets/images/official/cover-dong-co-m.jpg", pos: "50% 62%" },
 
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
