@@ -685,6 +685,7 @@ body.is-opened .split .ch {
   .person--bride .portrait-wrap::before { inset: 7px 7px -7px -7px; }
   .person__full { font-size: 9px; letter-spacing: 0.14em; }
   .person__role { font-size: 9.5px; letter-spacing: 0.16em; }
+  .person__sign { font-size: clamp(1.5rem, 7.6vw, 2.1rem); white-space: nowrap; } /* tên trên một dòng ở cột hẹp */
 }
 @media (prefers-reduced-motion: reduce) {
   .portrait { clip-path: none; }
@@ -934,7 +935,7 @@ body.is-opened .split .ch {
   position: absolute; left: 50%; bottom: calc(1.4rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
   display: flex; align-items: center; gap: 1rem;
 }
-.hs__count { font: italic 400 1.05rem/1 var(--f-display); color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
+.hs__count { white-space: nowrap; font: italic 400 1.05rem/1 var(--f-display); color: var(--muted); font-variant-numeric: lining-nums tabular-nums; }
 .hs__count b { font-weight: 500; font-style: normal; color: var(--red); }
 .hs__progress { position: relative; width: clamp(110px, 22vw, 200px); height: 1px; background: var(--line-strong); }
 .hs__progress i {
