@@ -562,7 +562,7 @@
     const nextBtn = $("#musicNext");
     const titleEl = $("#musicTitle");
     let list = (M.playlist?.length ? M.playlist : M.src ? [{ src: M.src }] : []).filter((t) => t && t.src);
-    if (!M.enabled || !list.length) return { start() {}, duck() {} };
+    if (!M.enabled || !list.length) return { start() {}, duck() {}, resume() {} };
     if (M.shuffle) list = [...list].sort(() => Math.random() - 0.5);
 
     const volume = Math.min(1, Math.max(0, M.volume ?? 0.6));
@@ -606,9 +606,31 @@
       }
     }
     function pause() { wantPlay = false; setUI(false); fade(0, 400, () => audio.pause()); }
+    // iPhone chỉ cho một nguồn tiếng phát tại một lúc: khi giọng đọc lời mời
+    // bắt đầu, máy tự dừng nhạc nền. Gọi hàm này để phát tiếp nếu khách chưa tắt.
+    function resume() {
+      if (!wantPlay || !audio.paused) return;
+      try { audio.volume = 0; } catch {}
+      const p = audio.play();
+      if (p && p.then) p.then(() => fade(volume, 1500), () => waitTap());
+    }
+    // Nếu máy vẫn chặn phát lại thì chờ lần chạm kế tiếp của khách (chạm, cuộn) rồi phát
+    let tapWaiting = false;
+    function waitTap() {
+      if (tapWaiting) return;
+      tapWaiting = true;
+      const go = () => {
+        ["touchend", "click", "keydown"].forEach((ev) => document.removeEventListener(ev, go, true));
+        tapWaiting = false;
+        resume();
+      };
+      ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, go, true));
+    }
     function next() { load(idx + 1); if (wantPlay) play(); }
 
-    audio.addEventListener("playing", () => { failures = 0; showTitle(); });
+    audio.addEventListener("playing", () => { failures = 0; setUI(true); showTitle(); });
+    // Nút nhạc luôn khớp với việc nhạc có đang kêu thật hay không
+    audio.addEventListener("pause", () => setUI(false));
     audio.addEventListener("ended", () => !audio.loop && next());
     audio.addEventListener("error", () => {
       console.warn("[Nhạc] Không phát được:", list[idx].src);
@@ -628,10 +650,14 @@
         if (M.autoplay !== false) play();
       },
       // Nhỏ nhạc lại khi có giọng đọc, đọc xong thì trả về như cũ
+      // (nếu máy đã tự dừng nhạc trong lúc đọc thì phát tiếp)
       duck(on) {
-        if (!wantPlay || audio.paused) return;
+        if (!wantPlay) return;
+        if (!on && audio.paused) return resume();
+        if (audio.paused) return;
         fade(on ? volume * 0.25 : volume, on ? 600 : 1500);
       },
+      resume,
     };
   }
 
@@ -689,11 +715,11 @@
   function enterSite() {
     if (entered) return;
     entered = true;
+    music.resume();
     document.body.classList.remove("is-locked");
     document.body.classList.add("is-opened");
     initReveal();
     initParallax();
-    if (!reduceMotion) setTimeout(startPetals, 600);
   }
 
   // Phong bì nghiêng nhẹ theo chuột (máy tính) hoặc theo ngón tay đang chạm (điện thoại)
@@ -710,6 +736,9 @@
     opening.addEventListener("pointermove", (e) => tilt(e.clientX, e.clientY));
     opening.addEventListener("pointerleave", () => { body.style.setProperty("--rx", "0deg"); body.style.setProperty("--ry", "0deg"); });
   }
+
+  // Hoa hồng rơi ngay từ lúc vào trang, suốt màn phong bì, màn chào và trang chính
+  if (!reduceMotion) startPetals();
 
   $("#openBtn").addEventListener("click", () => {
     if (envelope.classList.contains("is-open")) return;
@@ -824,66 +853,170 @@
   }
 
   // ============================================================
-  //  Cánh hoa rơi (canvas, nhẹ, tự dừng khi ẩn tab)
+  //  Cánh hoa hồng rơi (canvas)
+  //  Mỗi cánh là ảnh vẽ sẵn có đổ bóng, mặt trước đậm và mặt sau
+  //  nhạt. Cánh xoay lật trong không gian 3 chiều quanh một trục tự
+  //  đổi hướng, rơi chậm khi nằm ngang, trôi theo gió nhẹ đổi chiều.
+  //  Ít cánh, phần lớn rơi ở hai bên mép để không che chữ.
   // ============================================================
   function startPetals() {
     const cv = $("#petals");
     const ctx = cv.getContext("2d");
-    const colors = ["#c3262f", "#a5161f", "#d9545c", "#e8858b", "#f1b5b9"];
-    let w = 0, h = 0, petals = [], running = true, last = performance.now();
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    // Màu theo thứ tự: mép trên (sáng), giữa, gốc cánh (đậm)
+    const palettes = [
+      ["#e25a62", "#c3262f", "#7a0e16"],
+      ["#e25a62", "#c3262f", "#7a0e16"],
+      ["#f08990", "#d6434d", "#951b24"],
+      ["#f6bcc0", "#e9878e", "#bf4f58"],
+      ["#fbe1e2", "#f2b1b5", "#d37b82"],
+    ];
+    const SP = Math.round(72 * dpr); // cạnh ảnh vẽ sẵn (px thiết bị)
+    const U = SP * 0.42;             // nửa chiều dài cánh trong ảnh
 
-    function resize() {
-      const dpr = Math.min(2, devicePixelRatio || 1);
-      w = innerWidth; h = innerHeight;
-      cv.width = w * dpr; cv.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Hình cánh hồng: thân bầu, mép trên tròn rộng có vết lõm nhỏ lệch
+    // tâm, gốc hẹp bo tròn; hai bên không đều nhau như cánh thật
+    function petalPath(g, k) {
+      const L = U * k.wide * (1 + k.asym), R = U * k.wide * (1 - k.asym), a = k.asym * U;
+      g.beginPath();
+      g.moveTo(-0.08 * U, U);
+      g.bezierCurveTo(-0.45 * L, 0.85 * U, -0.94 * L, 0.36 * U, -0.92 * L, -0.2 * U);
+      g.bezierCurveTo(-0.9 * L, -0.7 * U, -0.62 * L, -0.98 * U, -0.22 * U + a, -0.97 * U);
+      g.quadraticCurveTo(a, (-0.97 + k.dip) * U, 0.16 * U + a, -0.99 * U);
+      g.bezierCurveTo(0.56 * R, -1.0 * U, 0.92 * R, -0.72 * U, 0.94 * R, -0.18 * U);
+      g.bezierCurveTo(0.96 * R, 0.38 * U, 0.46 * R, 0.86 * U, 0.08 * U, U);
+      g.quadraticCurveTo(0, 1.04 * U, -0.08 * U, U);
+      g.closePath();
     }
-    const make = (spread) => ({
-      x: Math.random() * w,
-      y: spread ? -Math.random() * h : -20,
-      s: 5 + Math.random() * 7,
-      vy: 0.35 + Math.random() * 0.55,
-      vx: -0.15 + Math.random() * 0.3,
-      rot: Math.random() * Math.PI * 2,
-      vr: (Math.random() - 0.5) * 0.03,
-      sway: Math.random() * Math.PI * 2,
-      sw: 0.008 + Math.random() * 0.014,
-      flip: Math.random() * Math.PI * 2,
-      c: colors[(Math.random() * colors.length) | 0],
-      a: 0.5 + Math.random() * 0.35,
-    });
-    function draw(p) {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.scale(1, 0.35 + Math.abs(Math.cos(p.flip)) * 0.65);
-      ctx.globalAlpha = p.a;
-      ctx.fillStyle = p.c;
-      ctx.beginPath();
-      ctx.moveTo(0, -p.s);
-      ctx.bezierCurveTo(p.s * 0.95, -p.s * 0.55, p.s * 0.65, p.s * 0.7, 0, p.s);
-      ctx.bezierCurveTo(-p.s * 0.65, p.s * 0.7, -p.s * 0.95, -p.s * 0.55, 0, -p.s);
-      ctx.fill();
-      ctx.restore();
+    function sprite(pal, k, back) {
+      const c = document.createElement("canvas");
+      c.width = c.height = SP;
+      const g = c.getContext("2d");
+      g.translate(SP / 2, SP / 2);
+      petalPath(g, k);
+      // Thân cánh một màu, mép trên hơi đậm, gốc sáng dần như cánh hồng thật.
+      // Mặt sau nhạt hơn mặt trước.
+      const edge = back ? pal[1] : pal[2], body = back ? pal[0] : pal[1], base = back ? "#fff4f1" : pal[0];
+      const lg = g.createLinearGradient(0, -U, 0, U);
+      lg.addColorStop(0, edge);
+      lg.addColorStop(0.28, body);
+      lg.addColorStop(0.72, body);
+      lg.addColorStop(1, base);
+      g.fillStyle = lg;
+      g.fill();
+      g.save();
+      g.clip();
+      // Vệt sáng lệch một bên: cánh cong lòng chảo đón ánh sáng
+      const hx = (k.asym > 0 ? -0.32 : 0.32) * U;
+      const rg = g.createRadialGradient(hx, -0.2 * U, 0, hx, -0.2 * U, U * 0.85);
+      rg.addColorStop(0, `rgba(255,255,255,${back ? 0.3 : 0.22})`);
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = rg;
+      g.fillRect(-U, -U, 2 * U, 2 * U);
+      // Bóng mờ sát mép tạo độ dày, cánh không còn phẳng như giấy
+      petalPath(g, k);
+      g.strokeStyle = `rgba(70,0,10,${back ? 0.07 : 0.15})`;
+      g.lineWidth = U * 0.16;
+      g.stroke();
+      // Gân giữa rất mờ
+      g.strokeStyle = `rgba(90,0,12,${back ? 0.04 : 0.07})`;
+      g.lineWidth = Math.max(1, 0.7 * dpr);
+      g.beginPath();
+      g.moveTo(0, 0.95 * U);
+      g.quadraticCurveTo(0.05 * U, 0, k.asym * U, -0.7 * U);
+      g.stroke();
+      g.restore();
+      return c;
+    }
+    const shapes = Array.from({ length: 5 }, () => ({
+      asym: (Math.random() - 0.5) * 0.24,
+      wide: 0.7 + Math.random() * 0.2,
+      dip: 0.02 + Math.random() * 0.05,
+    }));
+    const kinds = [];
+    palettes.forEach((pal) => shapes.forEach((k) => kinds.push({ f: sprite(pal, k, false), b: sprite(pal, k, true) })));
+
+    let w = 0, h = 0, petals = [], running = true, last = performance.now(), clock = 0;
+    function resize() {
+      w = innerWidth; h = innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    // 2/3 số cánh rơi ở hai dải mép, phần còn lại rải giữa
+    const pickX = () => {
+      if (Math.random() < 0.66) {
+        const side = Math.random() * w * 0.28;
+        return Math.random() < 0.5 ? side : w - side;
+      }
+      return w * 0.28 + Math.random() * w * 0.44;
+    };
+    const unit = () => {
+      const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+      return [r * Math.cos(t), r * Math.sin(t), u];
+    };
+    // Màn hình lớn thì cánh to hơn một chút cho cân
+    const big = innerWidth > 900 ? 1.25 : 1;
+    function make(first) {
+      const z = Math.random();                  // 0 xa, 1 gần
+      const depth = 0.55 + z * 0.45;
+      return {
+        x: pickX(),
+        y: first ? -h * 0.15 + Math.random() * h * 1.05 : -30 - Math.random() * h * 0.3,
+        s: (6 + Math.random() * 5) * depth * big, // nửa chiều dài cánh (px)
+        fall: (34 + Math.random() * 24) * depth, // px/giây
+        alpha: 0.42 + z * 0.4,
+        k: kinds[(Math.random() * kinds.length) | 0],
+        axis: unit(),
+        drift: unit(),                          // trục xoay đổi hướng chậm
+        ang: Math.random() * Math.PI * 2,
+        spin: (1.1 + Math.random() * 1.6) * (Math.random() < 0.5 ? -1 : 1),
+        sway: Math.random() * Math.PI * 2,
+        swaySpd: 0.6 + Math.random() * 0.7,
+        swayAmp: (10 + Math.random() * 16) * depth,
+        depth,
+      };
     }
     function frame(t) {
       if (!running) return;
-      const dt = Math.min(3, (t - last) / 16.67);
-      last = t;
-      ctx.clearRect(0, 0, w, h);
+      const dt = Math.min(0.05, (t - last) / 1000);
+      last = t; clock += dt;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      // Gió nhẹ đổi chiều chậm
+      const wind = 9 * Math.sin(clock * 0.13) + 5 * Math.sin(clock * 0.31 + 1.7);
       for (const p of petals) {
-        p.sway += p.sw * dt;
-        p.x += (p.vx + Math.sin(p.sway) * 0.55) * dt;
-        p.y += p.vy * dt;
-        p.rot += p.vr * dt;
-        p.flip += 0.02 * dt;
-        if (p.y > h + 24 || p.x < -40 || p.x > w + 40) Object.assign(p, make(false));
-        draw(p);
+        // Trục xoay trôi dần sang hướng khác để cánh lật không đều
+        const ax = p.axis, dr = p.drift;
+        ax[0] += (dr[0] - ax[0]) * 0.15 * dt; ax[1] += (dr[1] - ax[1]) * 0.15 * dt; ax[2] += (dr[2] - ax[2]) * 0.15 * dt;
+        const n = Math.hypot(ax[0], ax[1], ax[2]) || 1;
+        const x = ax[0] / n, y = ax[1] / n, z = ax[2] / n;
+        if (Math.random() < dt * 0.25) p.drift = unit();
+        p.ang += p.spin * dt;
+        const c = Math.cos(p.ang), s = Math.sin(p.ang), C = 1 - c;
+        // Ma trận xoay quanh trục (Rodrigues), chiếu thẳng xuống mặt màn hình
+        const r00 = c + x * x * C, r01 = x * y * C - z * s, r02 = x * z * C + y * s;
+        const r10 = y * x * C + z * s, r11 = c + y * y * C;
+        const r22 = c + z * z * C;
+        // Cánh nằm ngang cản gió nên rơi chậm, nghiêng thì trượt sang bên
+        const flat = Math.abs(r22);
+        p.sway += p.swaySpd * dt;
+        p.y += p.fall * (1.15 - 0.45 * flat) * dt;
+        p.x += (wind * p.depth + Math.cos(p.sway) * p.swayAmp + r02 * 14 * p.depth) * dt;
+
+        if (p.y > h + 30 || p.x < -60 || p.x > w + 60) { Object.assign(p, make(false)); continue; }
+        let a = p.alpha;
+        if (p.y < 40) a *= Math.max(0, (p.y + 20) / 60);
+        if (p.y > h * 0.88) a *= Math.max(0, (h + 30 - p.y) / (h * 0.12 + 30));
+        if (a <= 0.01) continue;
+        const f = (p.s * dpr) / U;
+        ctx.globalAlpha = a * (0.82 + 0.18 * flat) * Math.min(1, clock / 2);
+        ctx.setTransform(f * r00, f * r10, f * r01, f * r11, p.x * dpr, p.y * dpr);
+        ctx.drawImage(r22 >= 0 ? p.k.f : p.k.b, -SP / 2, -SP / 2);
       }
       requestAnimationFrame(frame);
     }
     resize();
-    petals = Array.from({ length: Math.round(Math.min(24, Math.max(10, w / 50))) }, () => make(true));
+    const count = Math.round(Math.min(14, Math.max(7, innerWidth / 85)));
+    petals = Array.from({ length: count }, () => make(true));
     addEventListener("resize", resize);
     document.addEventListener("visibilitychange", () => {
       running = !document.hidden;
