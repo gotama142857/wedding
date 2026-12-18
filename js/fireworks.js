@@ -89,6 +89,20 @@
           o.start(t); o.stop(t + 1);
         }
       },
+      // Lách tách khẽ khi trái tim tan ra
+      sparkle() {
+        if (!ac) return;
+        const t = ac.currentTime;
+        const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3000;
+        hp.connect(master);
+        for (let i = 0; i < 18; i++) {
+          const at = t + Math.random() * 1.4;
+          const c = src();
+          const cg = ac.createGain(); env(cg, at, 0.015 + Math.random() * 0.035, 0.002, 0.025);
+          c.connect(cg).connect(hp);
+          c.start(at, Math.random() * 1.9, 0.05);
+        }
+      },
       burst(size = 1, crackle = 1) {
         if (!ac) return;
         const t = ac.currentTime;
@@ -151,6 +165,8 @@
       -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17,
     ];
 
+    const HEART_GROW = 55, HEART_HOLD = 30; // số khung (~60 khung/giây)
+    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
     const FRICTION = 0.955; // vận tốc giảm mỗi khung → quãng đi ≈ v / (1 - 0.955)
     const speedFor = (radius) => radius * (1 - FRICTION);
 
@@ -206,13 +222,22 @@
           }
           break;
         }
-        case "heart": {
-          const n = Math.round(150 * k);
-          for (let i = 0; i < n; i++) {
-            const [hx, hy] = heart((i / n) * Math.PI * 2);
-            make(hx * v0 * 1.05, hy * v0 * 1.05, { life: 95, gr: 0.02, s: 2 });
+        case "heart": { // trái tim nở từ nhỏ tới to, giữ một nhịp rồi tan ra
+          const layers = [[1, Math.round(170 * k), pal], [0.62, Math.round(80 * k), PAL.white]];
+          for (const [scale, n, colors] of layers) {
+            for (let i = 0; i < n; i++) {
+              const [hx, hy] = heart((i / n) * Math.PI * 2);
+              addSpark({
+                x: r.x, y: r.y, px: r.x, py: r.y, vx: 0, vy: 0, life: 80, max: 80,
+                c: pick(colors), s: scale === 1 ? 2.2 : 1.6, f: 0.955, gr: 0.03, trail: 1,
+                form: {
+                  cx: r.x, cy: r.y, hx: hx * scale, hy: hy * scale, R: radius, t: 0,
+                  release: HEART_GROW + HEART_HOLD + Math.random() * 28,
+                },
+              });
+            }
           }
-          for (let i = 0; i < 50 * k; i++) { const a = Math.random() * Math.PI * 2, v = v0 * 0.45 * Math.random(); make(Math.cos(a) * v, Math.sin(a) * v, { c: "#ffffff", strobe: true, life: 90 }); }
+          setTimeout(() => sound && sound.sparkle(), ((HEART_GROW + HEART_HOLD) * 16.67) | 0);
           break;
         }
         case "double": { // hai lớp cầu khác màu
@@ -283,6 +308,29 @@
       ctx.lineCap = "round";
       for (let i = sparks.length - 1; i >= 0; i--) {
         const p = sparks[i];
+        if (p.form) { // hạt đang xếp thành hình trái tim
+          const fm = p.form;
+          fm.t += dt;
+          const sc = fm.t < HEART_GROW
+            ? 0.06 + 0.94 * easeOut(fm.t / HEART_GROW)
+            : 1 + Math.sin((fm.t - HEART_GROW) * 0.18) * 0.015; // nhịp đập rất nhẹ
+          p.px = p.x; p.py = p.y;
+          p.x = fm.cx + fm.hx * fm.R * sc;
+          p.y = fm.cy + fm.hy * fm.R * sc + Math.max(0, fm.t - HEART_GROW) * 0.12;
+          if (fm.t >= fm.release) { // tan ra: hạt toả nhẹ ra ngoài rồi rơi, mờ dần
+            const sp = 0.6 + Math.random() * 1.6;
+            p.vx = fm.hx * sp + (Math.random() - 0.5) * 0.8;
+            p.vy = fm.hy * sp + (Math.random() - 0.5) * 0.8;
+            p.life = p.max = 60 + Math.random() * 50;
+            p.strobe = Math.random() < 0.35;
+            p.form = null;
+          }
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = p.c;
+          ctx.lineWidth = p.s;
+          ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+          continue;
+        }
         const f = Math.pow(p.f, dt);
         p.vx *= f; p.vy *= f;
         p.vy += p.gr * dt;
@@ -329,7 +377,7 @@
         [650, 0.5, 0.22, "ring", P.white, 1.05],
         [1000, 0.2, 0.36, "chrys", P.pink, 0.95],
         [1250, 0.82, 0.34, "chrys", P.violet, 0.95],
-        [1700, 0.5, 0.3, "heart", P.red, 1.15],
+        [1700, 0.5, 0.3, "peony", P.red, 1.1],
         [2300, 0.3, 0.24, "willow", P.gold, 1.1],
         [2500, 0.7, 0.22, "willow", P.gold, 1.1],
         [3000, 0.5, 0.35, "double", P.red, 1, P.gold],
@@ -345,9 +393,10 @@
         [4950, 0.5, 0.33, "ring", P.gold, 1.1],
         [5080, 0.25, 0.18, "strobe", P.white, 0.9],
         [5180, 0.75, 0.18, "strobe", P.white, 0.9],
-        [5450, 0.5, 0.24, "heart", P.pink, 1.25],
-        [5550, 0.3, 0.3, "willow", P.gold, 1.2],
-        [5650, 0.7, 0.3, "willow", P.gold, 1.2],
+        [5400, 0.3, 0.3, "willow", P.gold, 1.2],
+        [5500, 0.7, 0.3, "willow", P.gold, 1.2],
+        // Kết thúc bằng một trái tim duy nhất ở giữa
+        [6200, 0.5, 0.38, "heart", P.red, 1.05],
       ];
       return seq.map(([at, x, y, type, pal, size, pal2]) => ({ at, x, y, type, pal, size, pal2 }));
     }
