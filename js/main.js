@@ -199,31 +199,53 @@
       location: `${e.venue}, ${e.address}`,
     });
   const hostLabel = (h) => W.families?.[h]?.label || "Hai họ";
+  // Mỗi sự kiện là một tấm vé mời: cuống ngày | đường răng cưa | nội dung. Lễ chính in vé đỏ.
   $("#eventList").innerHTML = events
     .map((e) => {
       const s = D(e.start);
       const time = e.end ? `${s.time} — ${D(e.end).time}` : s.time;
-      return `<article class="ev">
+      const isMain = e.main && (!side || e.host === side);
+      return `<article class="ev${isMain ? " ev--main" : ""}">
         <div class="ev__date">
-          <span class="ev__day">${s.day}</span>
-          <span class="ev__month">Tháng ${s.month} · ${s.year}</span>
           <span class="ev__weekday">${esc(s.weekday)}</span>
+          <span class="ev__day">${s.day}</span>
+          <span class="ev__month">Tháng ${s.month}</span>
+          <span class="ev__year">${s.year}</span>
         </div>
         <div class="ev__body">
-          <p class="eyebrow">${esc(hostLabel(e.host))}</p>
+          <p class="ev__host">${esc(hostLabel(e.host))}${isMain ? `<span class="ev__badge">Lễ chính</span>` : ""}</p>
           <h3 class="ev__title">${esc(e.title)}</h3>
           <p class="ev__time">${time}</p>
           ${e.lunar ? `<p class="ev__lunar">${esc(e.lunar)}</p>` : ""}
           <p class="ev__venue">${esc(e.venue)}</p>
           <p class="ev__addr">${esc(e.address)}</p>
-        </div>
-        <div class="ev__actions">
-          ${e.mapUrl ? `<a class="btn btn--sm" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">Chỉ đường</a>` : ""}
-          <a class="btn btn--sm" href="${esc(calLink(e))}" target="_blank" rel="noopener">Lưu lịch</a>
+          <div class="ev__actions">
+            ${e.mapUrl ? `<a class="btn btn--sm" href="${esc(e.mapUrl)}" target="_blank" rel="noopener">Chỉ đường</a>` : ""}
+            <a class="btn btn--sm" href="${esc(calLink(e))}" target="_blank" rel="noopener">Lưu lịch</a>
+          </div>
         </div>
       </article>`;
     })
     .join("");
+
+  // Đường thời gian tự vẽ dần theo cuộn; mốc nào đã cuộn tới thì sáng lên
+  (function initTimeline() {
+    const list = $("#eventList");
+    const items = $$(".ev", list);
+    if (!items.length) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mark = innerHeight * 0.62, r = list.getBoundingClientRect();
+      const p = reduceMotion ? 1 : Math.min(1, Math.max(0, (mark - r.top) / r.height));
+      list.style.setProperty("--tp", p.toFixed(4));
+      items.forEach((it) => it.classList.toggle("is-reached", reduceMotion || it.getBoundingClientRect().top + 28 < mark));
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    update();
+  })();
 
   // ============================================================
   //  Album: tất cả ảnh trên một dải. Cuộn dọc → dải ảnh được "ghim" lại

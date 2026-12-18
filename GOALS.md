@@ -148,14 +148,14 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 6. Sự kiện
 `section#events` · ~dòng 130
 
-- [ ] Dòng thời gian có đường nối tự vẽ dần theo cuộn
-- [ ] Mỗi sự kiện như một tấm vé mời (ngày lớn, giờ, địa điểm, mép răng cưa)
-- [ ] Sự kiện chính (`main: true`) nổi bật hơn
-- [ ] Nút "Chỉ đường" và "Thêm vào lịch" rõ ràng, bấm được
-- [ ] Giữ nguyên lọc sự kiện theo `?nha=`
+- [x] Dòng thời gian có đường nối tự vẽ dần theo cuộn
+- [x] Mỗi sự kiện như một tấm vé mời (ngày lớn, giờ, địa điểm, mép răng cưa)
+- [x] Sự kiện chính (`main: true`) nổi bật hơn
+- [x] Nút "Chỉ đường" và "Thêm vào lịch" rõ ràng, bấm được
+- [x] Giữ nguyên lọc sự kiện theo `?nha=`
 
 **Xong khi:** thông tin dễ đọc, nút chạy, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 7. Xác nhận tham dự (RSVP)
 `section#rsvp` · ~dòng 158
