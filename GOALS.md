@@ -15,8 +15,45 @@ Mỗi goal là một section, làm **lần lượt** (hoặc tối đa 2–3 cá
 - Chỉ sửa phần của section mình (CSS gom dưới khối comment của section đó).
 - Kiểm tra: Chrome headless, bấm `#openBtn` → `.greet__enter` để vào trang, cuộn tới section,
   chụp màn hình mobile + desktop **trước và sau**, console không lỗi.
+- **Ảnh: chỉ dùng ảnh chính thức trong `assets/images/official/`**, gọi qua tên ngắn trong bảng `IMG`
+  đầu `js/config.js` (vd. `IMG.bienHoangHon`). Không dùng lại ảnh cũ ở `assets/images/*.jpg`.
+
+## Ảnh chính thức (`assets/images/official/`, 13 ảnh)
+
+Ảnh cỡ 1086×724 (ngang) / 724×1086 (dọc), hơi nhỏ cho màn hình máy tính lớn: nên xuất lại bản
+cạnh dài ~2000px cùng tên file nếu có. Bảng dưới là tên ngắn trong `IMG` và chỗ dùng gợi ý.
+
+| Tên trong `IMG` | File | Hướng | Nội dung | Dùng cho |
+|---|---|---|---|---|
+| `bienNamTay` | 1827E72A | dọc | biển, dắt tay, trời mây hồng | album |
+| `hoToanCanh` | 3EB3B220 | ngang | hồ núi toàn cảnh, đứng trên tảng đá, nhiều trời | **bìa (máy tính)** |
+| `bienDiDao` | 4280ACE1 | ngang | biển, dắt tay đi dạo | **nền mở thiệp**, album |
+| `coNamTay` | 7E05F1F9 | dọc | bãi cỏ, rừng, áo vest trắng | album |
+| `bienNgamSong` | 813FDD0C | ngang | biển hoàng hôn, hai người nhìn về hai phía | album |
+| `hoDung` | ABC7612B | dọc | hồ núi, đứng cạnh nhau, nhiều trời | **nền trích dẫn (điện thoại)**, album |
+| `hoVoanBay` | B0989F77 | ngang | hồ núi, voan bay dài | **nền trích dẫn (máy tính)**, album |
+| `trongNha` | B19D5463 | dọc | phòng trắng, đèn chùm, hôn | album |
+| `bienHoangHon` | D010F13B | dọc | hoàng hôn rực, bế nhau, voan bay | **bìa (điện thoại)**, album |
+| `hoOmNhau` | D558CC72 | ngang | hồ núi, ôm nhau, mây trắng | **nền chân trang**, album |
+| `bienHonTay` | F5E828E7 | dọc | biển, chú rể hôn tay cô dâu | **màn chào (ảnh động)**, album |
+| `bienCuoi` | F942BFD7 | ngang | biển, dắt tay, cả hai nhìn máy cười | album |
+| `troiXanh` | FA8C1713 | dọc | trời xanh mây trắng | album |
+
+Chưa có ảnh chân dung riêng từng người cho phần Cô dâu & chú rể (goal 4): tạm cắt từ ảnh đôi
+bằng `pos`, hoặc xin thêm ảnh riêng.
 
 ---
+
+## 0. Chuyển sang ảnh chính thức
+`js/config.js` (bảng `IMG`, `coverPhoto`, `backgrounds`, `gallery`, `greeting.photo`)
+
+- [x] Khai báo 13 ảnh vào `IMG` với tên ngắn như bảng trên
+- [x] Bìa, nền mở thiệp, nền trích dẫn, nền chân trang, màn chào dùng ảnh theo bảng; chỉnh `pos` cho đẹp
+- [x] Album dùng cả 13 ảnh, xếp xen kẽ biển / hồ / dọc / ngang
+- [x] Bỏ các ảnh cũ khỏi `IMG` (không xoá file)
+
+**Xong khi:** mọi chỗ trên thiệp hiện ảnh chính thức, không còn ảnh cũ, có ảnh chụp kiểm tra.
+**Trạng thái:** xong 18/12/2026
 
 ## 1. Mở thiệp — phong bì & con dấu
 `#opening` · index.html ~dòng 20
@@ -56,8 +93,8 @@ Mỗi goal là một section, làm **lần lượt** (hoặc tối đa 2–3 cá
 ## 4. Cô dâu & chú rể
 `section#couple` · ~dòng 111
 
-- [ ] **Sửa lỗi:** `bride.photo` trỏ tới `…1797570797549_…a70f09f….jpg` không tồn tại
-      (trong `assets/images/` chỉ có `…1797570797476_…a70f09f….jpg`)
+- [ ] Ảnh chú rể / cô dâu từ ảnh chính thức (hiện `groom.photo` và `bride.photo` cùng trỏ một ảnh cũ):
+      cắt từng người từ ảnh đôi bằng `pos`, hoặc dùng ảnh đôi nếu chưa có ảnh riêng
 - [ ] Hai chân dung kiểu tạp chí đặt so le, ảnh hiện bằng mask khi cuộn tới
 - [ ] Tên bằng chữ script như chữ ký; "Út nam / Thứ nữ" nhỏ tinh tế
 - [ ] Biểu tượng 囍 hoặc "&" nối hai người

@@ -9,10 +9,20 @@
  *    pos = điểm lấy nét khi ảnh bị cắt (ngang% dọc%), mặc định "50% 50%".
  */
 const IMG = {
-  hoNui1: "assets/images/1797570797467_1485995031599567667_3284640264240947257_7a1416d63d7b8f389106bdb113b07d58.jpg", // dọc
-  hoNui2: "assets/images/1797570797476_1485995031599567667_3284640264240947257_a70f09f5bd35d717158a77fdc2ccaa67.jpg", // dọc
-  hoNui3: "assets/images/1797570797484_1485995031599567667_3284640264240947257_ef68837a4781725238b1e63112c718af.jpg", // ngang
-  bien1: "assets/images/1797570797533_1485995031599567667_3284640264240947257_0586cb4b76066dd6a8102ddbc72df6d6.jpg",  // dọc
+  // Ảnh chính thức (assets/images/official/). Ngang 1086×724, dọc 724×1086.
+  bienNamTay:   "assets/images/official/1827E72A-DCA6-40FD-B622-2638D714C1D1_1_105_c.jpeg", // dọc  — biển, dắt tay, mây hồng
+  hoToanCanh:   "assets/images/official/3EB3B220-743E-4F51-A17B-BDD9BA80FE09_1_105_c.jpeg", // ngang — hồ núi toàn cảnh, nhiều trời
+  bienDiDao:    "assets/images/official/4280ACE1-7A17-437E-A7EF-D8D21DF61927_1_105_c.jpeg", // ngang — biển, dắt tay đi dạo
+  coNamTay:     "assets/images/official/7E05F1F9-6C45-4F17-858D-565C9173D3C2_1_105_c.jpeg", // dọc  — bãi cỏ, áo vest trắng
+  bienNgamSong: "assets/images/official/813FDD0C-076A-4273-8252-7E6969AAF9CE_1_105_c.jpeg", // ngang — biển hoàng hôn
+  hoDung:       "assets/images/official/ABC7612B-BDCF-4C65-9221-BCD1D8FE96F1_1_105_c.jpeg", // dọc  — hồ núi, đứng cạnh nhau
+  hoVoanBay:    "assets/images/official/B0989F77-F4A7-44D6-9B10-749487CC0673_1_105_c.jpeg", // ngang — hồ núi, voan bay
+  trongNha:     "assets/images/official/B19D5463-68EE-4106-B51E-F7980BB7FC6A_1_105_c.jpeg", // dọc  — phòng trắng, đèn chùm
+  bienHoangHon: "assets/images/official/D010F13B-A417-42FB-933F-2E7352D1EA37_1_105_c.jpeg", // dọc  — hoàng hôn rực, voan bay
+  hoOmNhau:     "assets/images/official/D558CC72-AF72-4760-B98D-4228F3A25E9D_1_105_c.jpeg", // ngang — hồ núi, ôm nhau
+  bienHonTay:   "assets/images/official/F5E828E7-9AF8-4279-8CA7-C28DD9510DB0_1_105_c.jpeg", // dọc  — chú rể hôn tay cô dâu
+  bienCuoi:     "assets/images/official/F942BFD7-49DD-4371-B7E8-1E6902E2B105_1_105_c.jpeg", // ngang — biển, cả hai cười
+  troiXanh:     "assets/images/official/FA8C1713-CF1A-4B54-BB56-11E0891E39A1_1_105_c.jpeg", // dọc  — trời xanh mây trắng
 };
 
 window.WEDDING = {
@@ -69,13 +79,13 @@ window.WEDDING = {
   // Ngày âm lịch (lunar) bên dưới là ví dụ — hãy đối chiếu lại với lịch âm trước khi gửi thiệp.
 
   // Ảnh bìa: máy tính dùng ảnh ngang, điện thoại dùng ảnh dọc. Để "" → trang bìa dạng chữ trên nền giấy.
-  coverPhoto: { src: IMG.hoNui3, mobile: IMG.bien1, pos: "50% 35%" },
+  coverPhoto: { src: IMG.hoToanCanh, mobile: IMG.bienHoangHon, pos: "32% 60%" },
 
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
-    opening: IMG.bien1,                                          // màn mở thiệp (làm mờ)
-    quote: { src: IMG.hoNui3, mobile: IMG.hoNui2, pos: "50% 45%" }, // dải trích dẫn
-    footer: { src: IMG.hoNui1, pos: "50% 40%" },                 // chân trang (phủ đỏ sẫm)
+    opening: IMG.bienDiDao,                                          // màn mở thiệp (làm mờ)
+    quote: { src: IMG.hoVoanBay, mobile: IMG.hoDung, pos: "50% 55%" }, // dải trích dẫn
+    footer: { src: IMG.hoOmNhau, pos: "50% 55%" },                   // chân trang (phủ đỏ sẫm)
   },
 
   quote: "Yêu nhau không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.",
@@ -129,7 +139,10 @@ window.WEDDING = {
 
   // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
   // Ảnh dọc, ảnh ngang đều được. Để trống [] → ẩn cả phần Album.
-  gallery: [IMG.hoNui3, IMG.hoNui1, IMG.bien1, IMG.hoNui2],
+  gallery: [
+    IMG.bienCuoi, IMG.hoDung, IMG.bienNamTay, IMG.hoVoanBay, IMG.bienHonTay, IMG.coNamTay,
+    IMG.bienNgamSong, IMG.trongNha, IMG.hoToanCanh, IMG.bienHoangHon, IMG.hoOmNhau, IMG.troiXanh, IMG.bienDiDao,
+  ],
 
   rsvp: {
     enabled: true,
@@ -153,7 +166,7 @@ window.WEDDING = {
   // (giọng tiếng Việt có sẵn trên máy khách; máy không có thì chỉ hiện chữ).
   greeting: {
     enabled: true,
-    photo: "assets/images/couple.jpg",
+    photo: IMG.bienHonTay,
     pos: "50% 30%",   // điểm lấy nét khi ảnh bị cắt
     voice: true,      // false = chỉ hiện chữ, không đọc
     rate: 0.92,       // tốc độ đọc giọng máy (1 = bình thường)
