@@ -720,7 +720,6 @@
     document.body.classList.add("is-opened");
     initReveal();
     initParallax();
-    if (!reduceMotion) setTimeout(startPetals, 600);
   }
 
   // Phong bì nghiêng nhẹ theo chuột (máy tính) hoặc theo ngón tay đang chạm (điện thoại)
@@ -737,6 +736,9 @@
     opening.addEventListener("pointermove", (e) => tilt(e.clientX, e.clientY));
     opening.addEventListener("pointerleave", () => { body.style.setProperty("--rx", "0deg"); body.style.setProperty("--ry", "0deg"); });
   }
+
+  // Hoa hồng rơi ngay từ lúc vào trang, suốt màn phong bì, màn chào và trang chính
+  if (!reduceMotion) startPetals();
 
   $("#openBtn").addEventListener("click", () => {
     if (envelope.classList.contains("is-open")) return;
