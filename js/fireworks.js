@@ -5,7 +5,7 @@
  *
  *   const fx = Fireworks.create(canvas, { sound: true, volume: 0.4 });
  *   fx.unlock();   // gọi NGAY trong sự kiện bấm (iPhone mới cho phát tiếng)
- *   fx.show();     // bắn một màn pháo hoa ~6 giây rồi tự dừng
+ *   fx.show();     // bắn một quả pháo trái tim rồi tự dừng
  */
 (function () {
   "use strict";
@@ -368,35 +368,11 @@
       removeEventListener("resize", resize);
     }
 
-    // Kịch bản màn pháo hoa (~6 giây): [ms, ngang, độ cao, kiểu, màu, cỡ]
+    // Kịch bản: một quả pháo trái tim duy nhất bay lên giữa màn hình
+    // [ms, ngang, độ cao, kiểu, màu, cỡ]
     function plan() {
-      const P = PAL;
       const seq = [
-        [0, 0.28, 0.3, "peony", P.gold, 1],
-        [250, 0.72, 0.26, "peony", P.red, 1],
-        [650, 0.5, 0.22, "ring", P.white, 1.05],
-        [1000, 0.2, 0.36, "chrys", P.pink, 0.95],
-        [1250, 0.82, 0.34, "chrys", P.violet, 0.95],
-        [1700, 0.5, 0.3, "peony", P.red, 1.1],
-        [2300, 0.3, 0.24, "willow", P.gold, 1.1],
-        [2500, 0.7, 0.22, "willow", P.gold, 1.1],
-        [3000, 0.5, 0.35, "double", P.red, 1, P.gold],
-        [3350, 0.15, 0.28, "strobe", P.white, 0.9],
-        [3550, 0.85, 0.3, "ring", P.teal, 0.95],
-        [3900, 0.38, 0.2, "peony", P.pink, 1],
-        [4100, 0.62, 0.24, "double", P.violet, 1, P.white],
-        // Màn kết: bắn dồn dập
-        [4500, 0.18, 0.3, "peony", P.gold, 0.9],
-        [4600, 0.82, 0.3, "peony", P.red, 0.9],
-        [4720, 0.35, 0.22, "chrys", P.white, 0.95],
-        [4820, 0.65, 0.22, "chrys", P.pink, 0.95],
-        [4950, 0.5, 0.33, "ring", P.gold, 1.1],
-        [5080, 0.25, 0.18, "strobe", P.white, 0.9],
-        [5180, 0.75, 0.18, "strobe", P.white, 0.9],
-        [5400, 0.3, 0.3, "willow", P.gold, 1.2],
-        [5500, 0.7, 0.3, "willow", P.gold, 1.2],
-        // Kết thúc bằng một trái tim duy nhất ở giữa
-        [6200, 0.5, 0.38, "heart", P.red, 1.05],
+        [0, 0.5, 0.38, "heart", PAL.red, 1.15],
       ];
       return seq.map(([at, x, y, type, pal, size, pal2]) => ({ at, x, y, type, pal, size, pal2 }));
     }
