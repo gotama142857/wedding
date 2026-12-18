@@ -56,7 +56,9 @@ window.WEDDING = {
     name: "Tuấn Vũ",
     fullName: "Cao Tuấn Vũ",
     rank: "Út nam",            // Trưởng nam / Thứ nam / Út nam… (để trống nếu không dùng)
-    photo: "assets/images/1797570797541_1485995031599567667_3284640264240947257_b3ec87e6b8f5ed5c68473413a8a41c51.jpg",
+    // Ảnh chân dung: "đường/dẫn.jpg" hoặc { src, pos, zoom }: pos = điểm lấy nét, zoom = phóng to quanh điểm đó
+    // (dùng để cắt riêng một người từ ảnh chụp đôi).
+    photo: { src: IMG.studioNgoi, pos: "41% 5%", zoom: 2.35 }, // cắt chú rể từ ảnh đôi
     bio: "Kỹ sư phần mềm",
   },
 
@@ -64,7 +66,7 @@ window.WEDDING = {
     name: "Hồ Hiền",
     fullName: "Hồ Thị Hiền",
     rank: "Út nữ",
-    photo: "assets/images/1797570797541_1485995031599567667_3284640264240947257_b3ec87e6b8f5ed5c68473413a8a41c51.jpg",
+    photo: { src: IMG.coDau, pos: "50% 30%", zoom: 2.3 },
     bio: "Luật sư",
   },
 

@@ -170,18 +170,23 @@
       const role = key === "groom" ? "Chú rể" : "Cô dâu";
       const f = W.families?.[key === "groom" ? "trai" : "gai"];
       const initial = [...((p.name || "").trim().split(/\s+/).pop() || " ")][0];
-      const portrait = p.photo
-        ? `<div class="portrait"><img src="${esc(p.photo)}" alt="${esc(p.fullName)}" loading="lazy" /></div>`
+      // Ảnh: chuỗi hoặc { src, pos, zoom } — zoom phóng to quanh điểm pos để cắt riêng một người
+      const ph = toPhoto(p.photo);
+      const imgStyle = ph
+        ? [ph.pos && `object-position:${esc(ph.pos)};transform-origin:${esc(ph.pos)}`, ph.zoom && `--zoom:${Number(ph.zoom) || 1}`].filter(Boolean).join(";")
+        : "";
+      const portrait = ph
+        ? `<div class="portrait"><img src="${esc(ph.src)}" alt="${esc(p.fullName)}" loading="lazy" decoding="async" style="${imgStyle}" /></div>`
         : `<div class="portrait portrait--mono" aria-hidden="true"><span>${esc(initial)}</span></div>`;
-      return `<article class="person">
-        ${portrait}
-        <p class="eyebrow person__role">${role}</p>
-        <h3 class="person__name">${esc(p.fullName)}</h3>
-        ${p.rank && f ? `<p class="person__rank">${esc(p.rank)} của ${esc(f.father)} &amp; ${esc(f.mother)}</p>` : ""}
+      return `<article class="person person--${key}">
+        <div class="portrait-wrap">${portrait}</div>
+        <p class="eyebrow person__role">${role}${p.rank ? ` · ${esc(p.rank)}` : ""}</p>
+        <h3 class="person__name"><span class="person__sign">${esc(p.name)}</span><span class="person__full">${esc(p.fullName)}</span></h3>
+        ${f ? `<p class="person__rank">Con ông ${esc(f.father.replace(/^Ông\s+/i, ""))} &amp; bà ${esc(f.mother.replace(/^Bà\s+/i, ""))}</p>` : ""}
         ${p.bio ? `<p class="person__bio">${esc(p.bio)}</p>` : ""}
       </article>`;
     })
-    .join("");
+    .join(`<div class="couple__knot" aria-hidden="true"><span>囍</span></div>`);
 
   // Sự kiện
   const toGCal = (iso) => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, "");

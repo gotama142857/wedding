@@ -125,14 +125,14 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 4. Cô dâu & chú rể
 `section#couple` · ~dòng 111
 
-- [ ] Ảnh chú rể / cô dâu từ ảnh chính thức (hiện `groom.photo` và `bride.photo` cùng trỏ một ảnh cũ):
+- [x] Ảnh chú rể / cô dâu từ ảnh chính thức (hiện `groom.photo` và `bride.photo` cùng trỏ một ảnh cũ):
       cắt từng người từ ảnh đôi bằng `pos`, hoặc dùng ảnh đôi nếu chưa có ảnh riêng
-- [ ] Hai chân dung kiểu tạp chí đặt so le, ảnh hiện bằng mask khi cuộn tới
-- [ ] Tên bằng chữ script như chữ ký; "Út nam / Thứ nữ" nhỏ tinh tế
-- [ ] Biểu tượng 囍 hoặc "&" nối hai người
+- [x] Hai chân dung kiểu tạp chí đặt so le, ảnh hiện bằng mask khi cuộn tới
+- [x] Tên bằng chữ script như chữ ký; "Út nam / Thứ nữ" nhỏ tinh tế
+- [x] Biểu tượng 囍 hoặc "&" nối hai người
 
 **Xong khi:** cả hai ảnh hiện đúng, bố cục có điểm nhấn, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026 — chú rể cắt từ ảnh đôi `studioNgoi` (pos + zoom), cô dâu dùng `coDau`
 
 ## 5. Dải ảnh trích dẫn
 `section.photo-band#quoteBand` · ~dòng 120
