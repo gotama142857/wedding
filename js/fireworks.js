@@ -3,7 +3,7 @@
  * Không dùng thư viện, không dùng file âm thanh: tiếng pháo được tạo trực tiếp
  * trong trình duyệt nên không vướng bản quyền.
  *
- *   const fx = Fireworks.create(canvas, { sound: true, volume: 0.7 });
+ *   const fx = Fireworks.create(canvas, { sound: true, volume: 0.4 });
  *   fx.unlock();   // gọi NGAY trong sự kiện bấm (iPhone mới cho phát tiếng)
  *   fx.show();     // bắn một màn pháo hoa ~6 giây rồi tự dừng
  */
@@ -42,10 +42,10 @@
       master.gain.value = volume;
       master.connect(comp);
       // Tiếng vang như pháo nổ giữa trời: trễ + phản hồi, lọc bớt tiếng cao
-      echo = ac.createGain(); echo.gain.value = 0.45;
+      echo = ac.createGain(); echo.gain.value = 0.18;
       const d = ac.createDelay(1); d.delayTime.value = 0.21;
-      const fb = ac.createGain(); fb.gain.value = 0.38;
-      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900;
+      const fb = ac.createGain(); fb.gain.value = 0.2;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 700;
       echo.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(master);
       // 2 giây nhiễu trắng dùng chung
       noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
@@ -76,7 +76,7 @@
         bp.type = "bandpass"; bp.Q.value = 3;
         bp.frequency.setValueAtTime(600, t);
         bp.frequency.exponentialRampToValueAtTime(3000, t + 0.8);
-        const g = ac.createGain(); env(g, t, 0.12, 0.1, 0.8);
+        const g = ac.createGain(); env(g, t, 0.035, 0.12, 0.7);
         s.connect(bp).connect(g).connect(master);
         s.start(t, Math.random() * 1, 0.95);
         if (whistle) { // pháo rít
@@ -95,9 +95,9 @@
         // Tiếng nổ lớn: nhiễu qua lọc thấp, có vang
         const s = src();
         const lp = ac.createBiquadFilter(); lp.type = "lowpass";
-        lp.frequency.setValueAtTime(2200, t);
+        lp.frequency.setValueAtTime(1300, t);
         lp.frequency.exponentialRampToValueAtTime(140, t + 1.2);
-        const g = ac.createGain(); env(g, t, 1.1 * size, 0.008, 1.6);
+        const g = ac.createGain(); env(g, t, 0.45 * size, 0.015, 1.1);
         s.connect(lp).connect(g);
         g.connect(master); g.connect(echo);
         s.start(t, Math.random() * 0.4, 1.7);
@@ -105,19 +105,19 @@
         const o = ac.createOscillator(); o.type = "sine";
         o.frequency.setValueAtTime(110, t);
         o.frequency.exponentialRampToValueAtTime(32, t + 0.6);
-        const og = ac.createGain(); env(og, t, 0.9 * size, 0.006, 0.65);
+        const og = ac.createGain(); env(og, t, 0.28 * size, 0.012, 0.4);
         o.connect(og); og.connect(master); og.connect(echo);
         o.start(t); o.stop(t + 0.7);
         // Lách tách
         if (crackle <= 0) return;
         const hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2200;
         hp.connect(master);
-        const n = Math.round((16 + Math.random() * 10) * crackle);
+        const n = Math.round((8 + Math.random() * 6) * crackle);
         const span = 0.8 + crackle * 0.6;
         for (let i = 0; i < n; i++) {
           const at = t + 0.3 + Math.random() * span;
           const c = src();
-          const cg = ac.createGain(); env(cg, at, 0.05 + Math.random() * 0.14, 0.002, 0.03);
+          const cg = ac.createGain(); env(cg, at, 0.02 + Math.random() * 0.05, 0.002, 0.025);
           c.connect(cg).connect(hp);
           c.start(at, Math.random() * 1.9, 0.05);
         }
@@ -130,7 +130,7 @@
   // ------------------------------------------------------------
   function create(canvas, opts = {}) {
     const ctx = canvas.getContext("2d");
-    const sound = opts.sound === false ? null : createSound(Math.min(1, Math.max(0, opts.volume ?? 0.7)));
+    const sound = opts.sound === false ? null : createSound(Math.min(1, Math.max(0, opts.volume ?? 0.4)));
     let w = 0, h = 0, R = 200, small = false, maxSparks = 2000;
     let rockets = [], sparks = [], glows = [], running = false, last = 0, pending = 0;
 
@@ -166,7 +166,7 @@
         x: w * sh.x + (Math.random() - 0.5) * w * 0.08, y: h + 10,
         tx: w * sh.x, vy: -Math.sqrt(2 * g * (h + 10 - ty)), g, sh,
       });
-      sound && sound.launch(Math.random() < 0.35);
+      sound && sound.launch(false);
     }
 
     function explode(r) {
@@ -232,7 +232,7 @@
         }
       }
       glows.push({ x: r.x, y: r.y, r: radius * 1.3, life: 1, c: pal[0] });
-      sound && sound.burst(Math.min(1.3, size), sh.type === "strobe" || sh.type === "willow" ? 1.8 : 1);
+      sound && sound.burst(Math.min(1.1, size), sh.type === "strobe" || sh.type === "willow" ? 1.3 : 0.8);
     }
 
     // Điểm ngẫu nhiên trên mặt cầu, chiếu xuống 2D → chùm tròn đầy như thật

@@ -165,7 +165,7 @@ window.WEDDING = {
   fireworks: {
     enabled: true,
     sound: true,      // false = chỉ có hình, không có tiếng
-    volume: 0.7,      // 0 → 1
+    volume: 0.4,      // 0 → 1
   },
 
   // Nhạc nền: chép file .mp3 vào assets/music/ rồi khai báo bên dưới.
