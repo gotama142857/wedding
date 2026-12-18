@@ -11,7 +11,7 @@
 const IMG = {
   // Ảnh chính thức (assets/images/official/). Ngang 1086×724, dọc 724×1086.
   coXa:           "assets/images/official/03FF819A-DF67-4106-9561-44B5812CE518_1_105_c.jpeg", // dọc   — đồng cỏ, hai người nhỏ giữa khung
-  studioHoaGiay:  "assets/images/official/HIEN HO/60X90 (2).jpg", // dọc   — studio trắng, hoa giấy rơi
+  studioHoaGiay:  "assets/images/official/hh-studio-khoac-tay.jpg", // dọc   — studio trắng, cô dâu khoác tay (HIEN HO/60X90 (2))
   bienGioHoa:     "assets/images/official/11798D63-B715-4E05-BE87-8B59E2BC34A6_1_105_c.jpeg", // dọc   — biển hoàng hôn, cô dâu giơ hoa
   coDau:          "assets/images/official/2260ED9C-35F4-4C7C-A0D2-B7D98AB788B4_1_105_c.jpeg", // dọc   — chân dung cô dâu (studio trắng)
   phongDenChum:   "assets/images/official/27DF8FDE-4D9F-4DDB-9C55-6F7FFB6C359A_1_105_c.jpeg", // dọc   — phòng đèn chùm, nắng hồng
@@ -20,22 +20,22 @@ const IMG = {
   bienNgamSong:   "assets/images/official/5AE5212C-9F46-4A2B-AD42-4B372DD88FF2_1_105_c.jpeg", // ngang — biển hoàng hôn, nhìn hai phía
   hoTroiXanh:     "assets/images/official/5ECC6362-635B-4237-9AD6-D3C0D41EA065_1_105_c.jpeg", // ngang — hồ núi, nửa trên là trời xanh mây
   bienDiDao:      "assets/images/official/6914EB66-E6EC-41DE-A509-DA34FBAE63AE_1_105_c.jpeg", // ngang — biển, dắt tay đi dạo
-  phongHong:      "assets/images/official/6D92E1F0-4620-4893-827B-1A58FDBB934F_1_105_c.jpeg", // dọc   — phòng hồng, chú rể vest trắng bên trái
+  phongHong:      "assets/images/official/hh-phong-vang.jpg", // dọc   — phòng tường vàng, chú rể vest trắng bên trái (HIEN HO/15X21 (1))
   bienBeNhau:     "assets/images/official/6E78FB57-34BD-4EB4-837B-E73BEA66C5B5_1_105_c.jpeg", // dọc   — biển, bế nhau cận cảnh
-  coDatTay:       "assets/images/official/736D934D-D743-4197-9231-CA3EF3C3EEB6_1_105_c.jpeg", // ngang — đồng cỏ, dắt tay
+  coDatTay:       "assets/images/official/cover-dong-co.jpg", // ngang — đồng cỏ, dắt tay
   hoVoanBay:      "assets/images/official/96CAE559-7C82-42A7-8F9B-343C912BBFD5_1_105_c.jpeg", // dọc   — hồ núi, voan bay, nhiều trời
   coDiDao:        "assets/images/official/990E93C3-D1B5-4340-9FF1-97028A3D2E9C_1_105_c.jpeg", // ngang — đồng cỏ, đi dạo, rừng phía sau
-  studioDung2:    "assets/images/official/A6DD74CC-1CB8-4118-8F04-4B1943A22206_1_105_c.jpeg", // dọc   — studio trắng, đứng cạnh nhau
+  studioDung2:    "assets/images/official/hh-studio-dung.jpg", // dọc   — studio trắng, đứng cạnh nhau
   phongVom:       "assets/images/official/AF9561ED-F65A-4851-976B-2AE3D2B306D4_1_105_c.jpeg", // dọc   — phòng vòm cột, nắm tay
   phongDenChum2:  "assets/images/official/BAD773EE-F059-4FE1-98B1-CA90AF2AB906_1_105_c.jpeg", // dọc   — phòng đèn chùm, đứng cạnh nhau
   hoOmNhau:       "assets/images/official/C569BC98-F9A0-4B25-ABB3-B4A7539DF420_1_105_c.jpeg", // dọc   — hồ núi, ôm nhau trên tảng đá
   studioHon:      "assets/images/official/CCF586FD-00C2-475C-94ED-92438922EC90_1_105_c.jpeg", // dọc   — studio trắng, hôn trán
   phongHon:       "assets/images/official/CED1660A-BCA1-4A61-A77D-95108C44E44C_1_105_c.jpeg", // dọc   — phòng đèn chùm, hôn nhau
   studioHoaGiay2: "assets/images/official/CFD98BFB-64E5-4464-8A84-911FBCF64424_1_105_c.jpeg", // dọc   — studio trắng, hoa giấy
-  bienVoanBay:    "assets/images/official/DEDE4909-CB95-4298-9A97-D537003CD09C_1_105_c.jpeg", // dọc   — biển, bế nhau, voan bay, nhiều trời
+  bienVoanBay:    "assets/images/official/hh-bien-voan-bay.jpg", // dọc   — biển, bế nhau, voan bay, nhiều trời
   bienHoangHon:   "assets/images/official/EA898F53-68CD-48BA-A3C4-6EA6D1896CF0_1_105_c.jpeg", // ngang — biển hoàng hôn, ngước nhìn trời
-  bienGioHoa2:    "assets/images/official/EAD3E848-0E77-48A4-B7F3-070651F967A4_1_105_c.jpeg", // dọc   — biển, giơ hoa
-  studioNgoi:     "assets/images/official/HIEN HO/15X21 (5).jpg", // dọc   — studio trắng, chú rể đứng sau cô dâu ngồi
+  bienGioHoa2:    "assets/images/official/hh-bien-gio-hoa.jpg", // dọc   — biển, giơ hoa
+  studioNgoi:     "assets/images/official/hh-studio-ngoi.jpg", // dọc   — studio trắng, chú rể đứng sau cô dâu ngồi
   bienDatTay:     "assets/images/official/ED43C63E-1150-4334-B3E3-F3EF7FFA803F_1_105_c.jpeg", // ngang — biển, dắt tay, cả hai cười
 };
 
@@ -95,7 +95,7 @@ window.WEDDING = {
   // Ngày âm lịch (lunar) bên dưới là ví dụ — hãy đối chiếu lại với lịch âm trước khi gửi thiệp.
 
   // Ảnh bìa: máy tính dùng ảnh ngang, điện thoại dùng ảnh dọc. Để "" → trang bìa dạng chữ trên nền giấy.
-  coverPhoto: { src: "assets/images/official/cover-dong-co.jpg", mobile: "assets/images/official/cover-dong-co-m.jpg", pos: "50% 62%" },
+  coverPhoto: { src: IMG.coDatTay, mobile: "assets/images/official/cover-dong-co-m.jpg", pos: "50% 62%" },
 
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
@@ -158,7 +158,8 @@ window.WEDDING = {
   gallery: [
     IMG.bienDatTay, IMG.studioHoaGiay, IMG.hoTroiXanh, IMG.phongDenChum, IMG.bienBeNhau, IMG.coDatTay,
     IMG.studioHon, IMG.bienGioHoa, IMG.phongVom, IMG.hoMayDen, IMG.bienVoanBay, IMG.studioNgoi,
-    IMG.coDiDao, IMG.phongHon, IMG.bienNgamSong, IMG.hoOmNhau, IMG.studioDung, IMG.bienHoangHon,
+    IMG.coDiDao, IMG.phongHon, IMG.bienNgamSong, IMG.hoOmNhau, IMG.studioDung2, IMG.bienHoangHon,
+    IMG.phongHong, IMG.bienGioHoa2,
   ],
 
   rsvp: {
@@ -166,7 +167,7 @@ window.WEDDING = {
     deadline: "10/03/2027",
     // Dán URL Web App của Google Apps Script (dạng https://script.google.com/macros/s/…/exec)
     // — xem hướng dẫn trong README.md. Để trống: chế độ demo, chỉ lưu tạm trong trình duyệt.
-    endpoint: "",
+    endpoint: "https://script.google.com/macros/s/AKfycbwcw6MOBxUIzTZCcL6qfTMwlyqmLxJmVx9JtB-vkUjrr_z2NfEr-hnNYJcaEUquWaeZwg/exec",
   },
 
   gifts: {
