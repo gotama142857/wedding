@@ -17,7 +17,7 @@ const IMG = {
 
 window.WEDDING = {
   meta: {
-    title: "Minh Anh & Thu Hà — Thiệp mời cưới",
+    title: "Tuấn Vũ & Hồ Hiền — Thiệp mời cưới",
     description: "Trân trọng kính mời bạn đến chung vui cùng gia đình chúng tôi.",
   },
 
@@ -29,35 +29,35 @@ window.WEDDING = {
    *    không có &nha=              → hiện tất cả sự kiện của hai họ
    * ---------------------------------------------------------- */
   groom: {
-    name: "Minh Anh",
-    fullName: "Nguyễn Minh Anh",
-    rank: "Trưởng nam",            // Trưởng nam / Thứ nam / Út nam… (để trống nếu không dùng)
-    photo: "",
-    bio: "Kỹ sư phần mềm, mê cà phê sáng và những chuyến đi xa.",
+    name: "Tuấn Vũ",
+    fullName: "Cao Tuấn Vũ",
+    rank: "Út nam",            // Trưởng nam / Thứ nam / Út nam… (để trống nếu không dùng)
+    photo: "assets/images/1797570797541_1485995031599567667_3284640264240947257_b3ec87e6b8f5ed5c68473413a8a41c51.jpg",
+    bio: "Kỹ sư phần mềm",
   },
 
   bride: {
-    name: "Thu Hà",
-    fullName: "Lê Thu Hà",
-    rank: "Thứ nữ",
-    photo: "",
-    bio: "Kiến trúc sư, yêu hoa, sách và những buổi chiều yên ả.",
+    name: "Hồ Hiền",
+    fullName: "Hồ Thị Hiền",
+    rank: "Út nữ",
+    photo: "assets/images/1797570797541_1485995031599567667_3284640264240947257_b3ec87e6b8f5ed5c68473413a8a41c51.jpg",
+    bio: "Luật sư",
   },
 
   families: {
     trai: {
       label: "Nhà trai",
       ceremony: "Lễ Thành Hôn",     // tên lễ dùng trong lời mời của nhà trai
-      father: "Ông Nguyễn Văn Hùng",
-      mother: "Bà Trần Thị Lan",
-      address: "45 Nguyễn Đình Chiểu, Quận 3, TP. HCM",
+      father: "Ông Cao Tiến Dũng",
+      mother: "Bà Thái Thị Hương",
+      address: "Thôn Huyền Thuỷ, xã Tuyên Phú, tỉnh Quảng Trị",
     },
     gai: {
       label: "Nhà gái",
       ceremony: "Lễ Vu Quy",
-      father: "Ông Lê Quang Minh",
-      mother: "Bà Phạm Thị Hoa",
-      address: "12 Võ Văn Ngân, TP. Thủ Đức, TP. HCM",
+      father: "Ông Hồ Bá Thượng",
+      mother: "Bà Mai Thị Hồng",
+      address: "Thôn Minh Cầm Trang, xã Tân Thành, tỉnh Quảng Trị",
     },
   },
 
@@ -127,21 +127,9 @@ window.WEDDING = {
     },
   ],
 
-  // Album theo concept. Concept chưa có ảnh sẽ tự ẩn; không còn concept nào → ẩn cả phần Album.
-  gallery: [
-    { name: "Studio Cổ Điển", type: "Studio", note: "", photos: [] },
-    { name: "Studio Hiện Đại", type: "Studio", note: "", photos: [] },
-    {
-      name: "Hồ Trên Núi", type: "Ngoại cảnh",
-      note: "Một buổi chiều lộng gió bên hồ, giữa núi rừng xanh thẳm.",
-      photos: [IMG.hoNui3, IMG.hoNui1, IMG.hoNui2],
-    },
-    {
-      name: "Hoàng Hôn Biển", type: "Ngoại cảnh",
-      note: "Khoảnh khắc mặt trời lặn, gió biển và tà voan bay.",
-      photos: [IMG.bien1],
-    },
-  ],
+  // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
+  // Ảnh dọc, ảnh ngang đều được. Để trống [] → ẩn cả phần Album.
+  gallery: [IMG.hoNui3, IMG.hoNui1, IMG.bien1, IMG.hoNui2],
 
   rsvp: {
     enabled: true,
@@ -154,8 +142,8 @@ window.WEDDING = {
   gifts: {
     enabled: true,
     accounts: [
-      { owner: "Nguyễn Minh Anh", bank: "Vietcombank", number: "0123456789", qr: "" },
-      { owner: "Lê Thu Hà", bank: "Techcombank", number: "9876543210", qr: "" },
+      { owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "0123456789", qr: "" },
+      { owner: "Hồ Thị Hiền", bank: "Techcombank", number: "9876543210", qr: "" },
     ],
   },
 
@@ -169,10 +157,18 @@ window.WEDDING = {
     pos: "50% 30%",   // điểm lấy nét khi ảnh bị cắt
     voice: true,      // false = chỉ hiện chữ, không đọc
     rate: 0.92,       // tốc độ đọc giọng máy (1 = bình thường)
-    // File ghi âm lời mời (vd. hai bạn tự đọc), đặt vào assets/voice/ rồi ghi đường dẫn.
-    // Có file thì phát file thay cho giọng máy, nghe được cả khi iPhone để im lặng.
+    // Giọng AI (Microsoft) đọc lời mời CÓ TÊN KHÁCH lấy từ ?to= trên link (không có → "Quý khách").
+    // Giọng được tạo trên Vercel (api/voice.py) lúc khách mở link, mỗi tên tạo một lần rồi lưu lại.
+    // Dịch vụ lỗi hoặc mở thiệp ở máy (không có api) → giọng đọc của máy, vẫn đọc tên.
+    namedVoice: true,
+    // Hai bạn tự ghi âm (không đọc tên khách) thì đặt file vào assets/voice/ rồi ghi đường dẫn,
+    // file này sẽ thay cho giọng AI. cues = giây bắt đầu từng dòng chữ, để trống = chia đều.
     audio: "",        // vd. "assets/voice/loi-moi.m4a"
-    cues: [],         // giây bắt đầu của từng dòng chữ, vd. [0, 1.8, 3.4, 5.6]; để trống = chia đều
+    cues: [],
+    // Video thay cho ảnh (vd. video AI hai bạn mấp máy môi đọc lời mời), đặt vào assets/video/.
+    // Nên dùng .mp4 (H.264), dọc 9:16 hoặc 2:3, dưới ~8 MB. Ảnh `photo` vẫn hiện trong lúc video tải.
+    video: "",        // vd. "assets/video/loi-moi.mp4"
+    videoVoice: false, // true = tiếng trong video là lời mời (video lip-sync); false = video chỉ có hình, giọng lấy từ audio
   },
 
   fireworks: {
@@ -192,7 +188,7 @@ window.WEDDING = {
     playlist: [
       // "Canon in D Major" — Kevin MacLeod (incompetech.com), giấy phép CC BY 3.0
       // Nguồn: https://commons.wikimedia.org/wiki/File:Canon_in_D_Major_(ISRC_USUAN1100301).mp3
-      { title: "Canon in D — Kevin MacLeod", src: "assets/music/canon-in-d.mp3" },
+      { title: "Em Đồng Ý", src: "assets/music/emdongy.mp3" },
       // Thêm bài: { title: "Tên bài", src: "assets/music/ten-file.mp3" },
     ],
   },

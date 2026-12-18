@@ -136,14 +136,22 @@
     </section>
 
     <!-- ============ ALBUM ============ -->
-    <section class="section gallery-section" id="gallery">
-      <header class="section__head" data-reveal>
-        <p class="eyebrow">Album ảnh cưới</p>
-        <h2 class="title">Những <em>khoảnh khắc</em></h2>
-      </header>
-      <div class="concepts" id="conceptTabs" role="tablist" aria-label="Chọn concept ảnh" data-reveal></div>
-      <div class="concept-info" id="conceptInfo" aria-live="polite"></div>
-      <div class="album" id="album"></div>
+    <section class="gallery-section" id="gallery" aria-label="Album ảnh cưới">
+      <div class="hs" id="album">
+        <div class="hs__pin">
+          <div class="hs__track">
+            <header class="hs__intro">
+              <p class="eyebrow">Album ảnh cưới</p>
+              <h2 class="title">Những <em>khoảnh khắc</em></h2>
+              <p class="hs__hint"><span>Cuộn để xem</span><i aria-hidden="true"></i></p>
+            </header>
+          </div>
+          <div class="hs__bar" aria-hidden="true">
+            <span class="hs__count"><b>01</b> / <span class="hs__total"></span></span>
+            <span class="hs__progress"><i></i></span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ============ RSVP ============ -->

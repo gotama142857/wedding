@@ -200,201 +200,120 @@
     .join("");
 
   // ============================================================
-  //  Album theo concept
+  //  Album: tất cả ảnh trên một dải. Cuộn dọc → dải ảnh được "ghim" lại
+  //  và trôi ngang, ảnh có chiều sâu (parallax) và rõ dần khi vào giữa.
   // ============================================================
   const rawGallery = W.gallery || [];
-  const concepts = (rawGallery.length && typeof rawGallery[0] === "string"
-    ? [{ name: "Album", type: "", photos: rawGallery }] // kiểu cũ: mảng đường dẫn
-    : rawGallery
-  ).filter((c) => c && c.photos && c.photos.length);
+  // Nhận cả kiểu cũ (theo concept) lẫn mảng ảnh phẳng
+  const albumPhotos = rawGallery
+    .flatMap((g) => (g && g.photos ? g.photos : [g]))
+    .map(toPhoto)
+    .filter(Boolean);
 
   const lb = $("#lightbox");
   const lbImg = $(".lightbox__stage img", lb);
-  let lbList = [], lbIndex = 0, lbConcept = "";
+  const lbList = albumPhotos;
+  const lbConcept = "Album ảnh cưới";
+  let lbIndex = 0;
 
-  if (!concepts.length) $("#gallery").remove();
+  if (!albumPhotos.length) $("#gallery").remove();
   else {
-    const tabs = $("#conceptTabs");
-    const info = $("#conceptInfo");
-    const album = $("#album");
-    let current = -1;
+    const hs = $("#album");
+    const pin = $(".hs__pin", hs);
+    const track = $(".hs__track", hs);
+    const n = albumPhotos.length;
+    // Nhịp cao thấp để dải ảnh trông như một bức tường ảnh, không đều tăm tắp
+    const RHYTHM = [["tall", 0], ["mid", 1], ["short", -1], ["mid", 0], ["tall", -1], ["short", 1]];
 
-    tabs.innerHTML = concepts
-      .map((c, i) => `<button class="concept-tab" role="tab" aria-selected="false" data-c="${i}">
-          <span class="concept-tab__no">${pad(i + 1)}</span>
-          <span class="concept-tab__name">${esc(c.name)}</span>
-          ${c.type ? `<span class="concept-tab__type">${esc(c.type)}</span>` : ""}
-        </button>`)
-      .join("");
-    if (concepts.length < 2) tabs.hidden = true;
+    track.insertAdjacentHTML(
+      "beforeend",
+      albumPhotos
+        .map((ph, k) => {
+          const [size, shift] = RHYTHM[k % RHYTHM.length];
+          return `<figure class="hs__item hs__item--${size}" data-k="${k}" style="--shift:${shift}">
+            <button class="hs__frame" type="button" aria-label="Xem ảnh ${k + 1} / ${n}">
+              <img src="${esc(ph.src)}" alt="Ảnh cưới ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async" draggable="false"
+                   ${ph.pos ? `style="object-position:${esc(ph.pos)}"` : ""} />
+            </button>
+            <figcaption>${pad(k + 1)}</figcaption>
+          </figure>`;
+        })
+        .join("") +
+        `<div class="hs__end" aria-hidden="true"><span>${pad(n)}</span><em>khoảnh khắc</em></div>`
+    );
+    $(".hs__total", hs).textContent = pad(n);
+    const items = $$(".hs__item", track);
+    const imgs = items.map((f) => $("img", f));
+    const countEl = $(".hs__count b", hs);
+    const fill = $(".hs__progress i", hs);
 
-    const ARROW = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+    // Không đủ ảnh để cuộn, hoặc khách tắt hiệu ứng chuyển động → dải cuộn ngang bình thường
+    let pinned = false, dist = 0, start = 0, cur = 0, target = 0, raf = 0, shown = -1;
+    const pos = () => (pinned ? cur : track.scrollLeft);
 
-    function renderConcept(i) {
-      const c = concepts[i];
-      const photos = c.photos.map(toPhoto).filter(Boolean);
-      info.innerHTML = `
-        <p class="eyebrow">${c.type ? esc(c.type) + " · " : ""}${photos.length} ảnh</p>
-        <h3 class="concept-info__name">${esc(c.name)}</h3>
-        ${c.note ? `<p class="concept-info__note">${esc(c.note)}</p>` : ""}`;
-      album.innerHTML = `
-        <div class="slider ${photos.length < 2 ? "is-single" : ""}">
-          <div class="slider__track" tabindex="0" role="group" aria-roledescription="carousel" aria-label="${esc(c.name)}">
-            ${photos
-              .map(
-                (ph, k) => `<figure class="slide" data-k="${k}" role="group" aria-roledescription="slide" aria-label="${k + 1} / ${photos.length}">
-                  <img src="${esc(ph.src)}" alt="${esc(c.name)} — ảnh ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async" draggable="false"
-                       ${ph.pos ? `style="object-position:${esc(ph.pos)}"` : ""} />
-                </figure>`
-              )
-              .join("")}
-          </div>
-          <button class="slider__nav slider__nav--prev" data-nav="-1" aria-label="Ảnh trước">${ARROW("M15 5l-7 7 7 7")}</button>
-          <button class="slider__nav slider__nav--next" data-nav="1" aria-label="Ảnh tiếp">${ARROW("M9 5l7 7-7 7")}</button>
-        </div>
-        <div class="slider__bar">
-          <span class="slider__count"><b>01</b> / ${pad(photos.length)}</span>
-          <span class="slider__progress"><i></i></span>
-          <span class="slider__hint">Vuốt để xem thêm</span>
-        </div>`;
-      lbList = photos;
-      lbConcept = c.name;
-      slider.mount($(".slider", album), photos.length);
+    function measure() {
+      hs.classList.add("is-pinned"); // đo theo bố cục khi ghim
+      dist = Math.max(0, track.scrollWidth - pin.clientWidth);
+      pinned = !reduceMotion && dist > 40;
+      hs.classList.toggle("is-pinned", pinned);
+      if (!pinned) track.style.transform = "";
+      hs.style.height = pinned ? `${dist + pin.offsetHeight}px` : "";
+      start = hs.getBoundingClientRect().top + scrollY;
+      onScroll();
+      cur = target;
+      render();
+    }
+    function onScroll() {
+      if (!pinned) return;
+      const p = Math.min(1, Math.max(0, (scrollY - start) / dist));
+      target = p * dist;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    // Trôi mượt: vị trí hiện tại đuổi dần theo vị trí cuộn
+    function loop() {
+      raf = 0;
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.3) cur = target;
+      render();
+      if (cur !== target) raf = requestAnimationFrame(loop);
+    }
+    function render() {
+      const x = pos();
+      if (pinned) track.style.transform = `translate3d(${-x}px,0,0)`;
+      const vw = pin.clientWidth;
+      let best = 0, bestD = Infinity;
+      items.forEach((f, k) => {
+        // Vị trí ảnh so với giữa màn hình: âm = bên trái, 0 = giữa, dương = bên phải
+        const d = Math.max(-1.4, Math.min(1.4, (f.offsetLeft - x + f.offsetWidth / 2 - vw / 2) / vw));
+        const a = Math.abs(d);
+        if (a < bestD) { bestD = a; best = k; }
+        if (reduceMotion) return;
+        imgs[k].style.transform = `translate3d(${(-d * 9).toFixed(2)}%,0,0) scale(1.18)`;
+        f.style.setProperty("--focus", Math.max(0, 1 - a * 1.25).toFixed(3));
+      });
+      if (best !== shown) { shown = best; countEl.textContent = pad(best + 1); }
+      fill.style.transform = `scaleX(${dist ? Math.min(1, x / dist) : 1})`;
     }
 
-    // ---------- Bộ điều khiển slider (dùng lại cho mọi concept) ----------
-    const slider = (() => {
-      let track, slides = [], count = 0, active = 0, timer = null, pauseUntil = 0, hovering = false, inView = false;
-      let raf = 0, drag = null, moved = false;
-      const AUTOPLAY_MS = 4500;
-
-      function layout() {
-        if (!slides.length) return;
-        // Đệm hai đầu để ảnh đầu & cuối cũng nằm được chính giữa
-        const w = track.clientWidth;
-        track.style.setProperty("--padL", `${Math.max(16, (w - slides[0].offsetWidth) / 2)}px`);
-        track.style.setProperty("--padR", `${Math.max(16, (w - slides[count - 1].offsetWidth) / 2)}px`);
-        goTo(active, false);
-      }
-      function nearest() {
-        const mid = track.scrollLeft + track.clientWidth / 2;
-        let best = 0, dist = Infinity;
-        slides.forEach((sl, k) => {
-          const d = Math.abs(sl.offsetLeft + sl.offsetWidth / 2 - mid);
-          if (d < dist) { dist = d; best = k; }
-        });
-        return best;
-      }
-      function setActive(k) {
-        active = k;
-        slides.forEach((sl, j) => sl.classList.toggle("is-active", j === k));
-        const bar = track.closest(".album");
-        $(".slider__count b", bar).textContent = pad(k + 1);
-        $(".slider__progress i", bar).style.width = `${((k + 1) / count) * 100}%`;
-      }
-      function goTo(k, smooth = true) {
-        if (!slides.length) return;
-        k = (k + count) % count;
-        const sl = slides[k];
-        track.scrollTo({ left: sl.offsetLeft + sl.offsetWidth / 2 - track.clientWidth / 2, behavior: smooth && !reduceMotion ? "smooth" : "auto" });
-        setActive(k);
-      }
-      const hold = (ms = 8000) => (pauseUntil = Date.now() + ms); // khách vừa thao tác → tạm ngưng tự chạy
-
-      function tick() {
-        const lbOpen = lb.classList.contains("is-open");
-        if (count > 1 && inView && !hovering && !lbOpen && !document.hidden && Date.now() > pauseUntil) goTo(active + 1);
-      }
-
-      const io = new IntersectionObserver((en) => (inView = en[0].isIntersecting), { threshold: 0.35 });
-
-      function mount(root, n) {
-        clearInterval(timer);
-        io.disconnect();
-        track = $(".slider__track", root);
-        slides = $$(".slide", root);
-        count = n;
-        active = 0;
-        setActive(0);
-        $$("img", track).forEach((img) => !img.complete && img.addEventListener("load", layout, { once: true }));
-        requestAnimationFrame(layout);
-
-        track.addEventListener("scroll", () => {
-          cancelAnimationFrame(raf);
-          raf = requestAnimationFrame(() => { const k = nearest(); if (k !== active) setActive(k); });
-        }, { passive: true });
-        ["touchstart", "wheel"].forEach((t) => track.addEventListener(t, () => hold(), { passive: true }));
-        root.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && (hovering = true));
-        root.addEventListener("pointerleave", () => (hovering = false));
-        root.addEventListener("click", (e) => {
-          const nav = e.target.closest("[data-nav]");
-          if (nav) { hold(); return goTo(active + Number(nav.dataset.nav)); }
-          const sl = e.target.closest(".slide");
-          if (!sl || moved) return;
-          const k = Number(sl.dataset.k);
-          if (k === active) openLb(k); // bấm ảnh giữa → phóng to
-          else { hold(); goTo(k); }    // bấm ảnh bên cạnh → trượt tới
-        });
-        track.addEventListener("keydown", (e) => {
-          if (e.key === "ArrowRight") { e.preventDefault(); hold(); goTo(active + 1); }
-          if (e.key === "ArrowLeft") { e.preventDefault(); hold(); goTo(active - 1); }
-        });
-
-        // Kéo bằng chuột trên máy tính (điện thoại dùng vuốt sẵn có của trình duyệt)
-        track.addEventListener("pointerdown", (e) => {
-          if (e.pointerType !== "mouse" || e.button !== 0) return;
-          drag = { x: e.clientX, left: track.scrollLeft };
-          moved = false;
-          hold();
-        });
-
-        if (n > 1) {
-          io.observe(root);
-          timer = setInterval(tick, AUTOPLAY_MS);
-        }
-      }
-      // Gắn một lần cho cả trang (không gắn lại mỗi lần đổi concept)
-      addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x;
-        if (Math.abs(dx) > 5) { moved = true; track.classList.add("is-dragging"); }
-        if (moved) track.scrollLeft = drag.left - dx;
-      });
-      addEventListener("pointerup", () => {
-        if (!drag) return;
-        drag = null;
-        track.classList.remove("is-dragging");
-        if (moved) { goTo(nearest()); setTimeout(() => (moved = false), 50); }
-      });
-      addEventListener("resize", () => track && layout());
-      return { mount };
-    })();
-
-    function selectConcept(i) {
-      if (i === current) return;
-      $$(".concept-tab", tabs).forEach((t, k) => t.setAttribute("aria-selected", k === i));
-      const first = current === -1;
-      current = i;
-      if (first || reduceMotion) return renderConcept(i);
-      album.classList.add("is-leaving");
-      info.classList.add("is-leaving");
-      setTimeout(() => {
-        renderConcept(i);
-        album.classList.remove("is-leaving");
-        info.classList.remove("is-leaving");
-      }, 380);
+    addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("scroll", () => !pinned && render(), { passive: true });
+    addEventListener("resize", measure);
+    imgs.forEach((img) => !img.complete && img.addEventListener("load", measure, { once: true }));
+    // Ảnh bìa, font… nạp xong làm vị trí phần album dịch đi → đo lại
+    addEventListener("load", measure);
+    if (window.ResizeObserver) {
+      let lastH = 0;
+      new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (Math.abs(h - lastH) > 2) { lastH = h; measure(); }
+      }).observe(document.body);
     }
+    measure();
 
-    tabs.addEventListener("click", (ev) => {
-      const t = ev.target.closest("[data-c]");
-      if (t) selectConcept(Number(t.dataset.c));
-    });
-    album.addEventListener("click", (ev) => {
+    track.addEventListener("click", (ev) => {
       const f = ev.target.closest("[data-k]");
       if (f) openLb(Number(f.dataset.k));
     });
-    selectConcept(0);
-
   }
 
   // ---------- Trình xem ảnh ----------
@@ -642,7 +561,24 @@
     : null;
   // Ảnh động vợ chồng đọc lời mời (hiện giữa lúc mở phong bì và trang bìa)
   const GR = W.greeting || {};
-  const greeting = window.Greeting && GR.enabled !== false && GR.photo
+  // Giọng AI đọc lời mời CÓ TÊN KHÁCH (tên trong ?to=), tạo trên Vercel (api/voice.py).
+  // Gọi ngay khi trang vừa mở để lúc khách bấm mở thiệp là đã có sẵn.
+  // Lỗi / chạy ở máy không có api → giọng đọc của máy (vẫn đọc tên).
+  const namedVoice = GR.enabled !== false && GR.namedVoice !== false && !GR.audio && !(GR.video && GR.videoVoice)
+    ? (() => {
+        const qs = new URLSearchParams({ to: guest || "Quý khách" });
+        if (side) qs.set("nha", side);
+        return fetch(`api/voice?${qs}`)
+          .then((r) => (r.ok && /audio/.test(r.headers.get("content-type") || "")
+            ? r.blob().then((b) => ({ b, cues: (r.headers.get("X-Cues") || "").split(",").map(Number) }))
+            : null))
+          .then((v) => v && v.b.size
+            ? { src: URL.createObjectURL(v.b), cues: v.cues.length === 4 && v.cues.every((x) => !isNaN(x)) ? v.cues : null }
+            : null)
+          .catch(() => null);
+      })()
+    : null;
+  const greeting = window.Greeting && GR.enabled !== false && (GR.photo || GR.video)
     ? Greeting.create($("#greet"), {
         photo: GR.photo,
         pos: GR.pos,
@@ -650,6 +586,9 @@
         rate: GR.rate,
         audio: GR.audio,
         cues: GR.cues,
+        audioPromise: namedVoice,
+        video: GR.video,
+        videoVoice: GR.videoVoice,
         lines: [
           { kind: "eyebrow", text: "Trân trọng kính mời" },
           { kind: "guest", text: guest || "Quý khách" },
@@ -698,7 +637,7 @@
   // ============================================================
   function initReveal() {
     $$("[data-reveal-group]").forEach((g) => [...g.children].forEach((c, i) => c.style.setProperty("--d", Math.min(i, 6))));
-    const items = [...$$("[data-reveal]"), ...$$("[data-reveal-group] > *"), ...$$(".album")]; // album: dải ảnh trượt vào
+    const items = [...$$("[data-reveal]"), ...$$("[data-reveal-group] > *")]
     const io = new IntersectionObserver(
       (entries) =>
         entries.forEach((en) => {

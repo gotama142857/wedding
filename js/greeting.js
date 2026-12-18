@@ -4,13 +4,26 @@
  *  - Giọng tiếng Việt đọc lời mời bằng giọng đọc có sẵn của máy (speechSynthesis),
  *    chữ hiện từng dòng theo giọng đọc. Máy không có giọng tiếng Việt → chỉ hiện chữ.
  *
- *   const g = Greeting.create(el, { photo, pos, lines, voice, rate, onSpeak, onDone });
+ *  - Có video (vd. video AI hai bạn đọc lời mời): video thay cho ảnh. videoVoice = true
+ *    nghĩa là tiếng trong video chính là lời mời; false = video chỉ có hình, chạy lặp không tiếng.
+ *
+ *   const g = Greeting.create(el, { photo, pos, lines, voice, rate, audio, cues, video, videoVoice, onSpeak, onDone });
  *   g.prime();   // gọi NGAY trong lúc khách bấm (bắt buộc trên iPhone)
  *   g.play();    // hiện cảnh + đọc
  */
 (function () {
   "use strict";
 
+  // Đoạn im lặng 0,1 giây (WAV) để "mở khoá" phát tiếng ngay lúc khách bấm, trước khi giọng AI về
+  const SILENT = (() => {
+    const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+    const str = (o, t) => [...t].forEach((c, i) => (b[o + i] = c.charCodeAt(0)));
+    str(0, "RIFF"); v.setUint32(4, 36 + n, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); str(36, "data"); v.setUint32(40, n, true);
+    b.fill(128, 44);
+    return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
+  })();
   const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
 
   // Chọn giọng tiếng Việt tốt nhất có trên máy
@@ -36,11 +49,35 @@
     const img = el.querySelector(".greet__photo img");
     const bg = el.querySelector(".greet__bg");
     const lines = o.lines || [];
-    // Có file ghi âm (vd. hai bạn tự đọc) → phát file, không dùng giọng máy.
-    // File phát được cả khi iPhone đang để im lặng; giọng máy thì không.
-    const rec = o.audio ? new Audio(o.audio) : null;
-    if (rec) rec.preload = "auto";
-    const wantVoice = rec ? true : o.voice !== false && !!synth;
+    // Video thay cho ảnh (ảnh vẫn dùng làm khung chờ trong lúc video tải)
+    let vid = null;
+    if (o.video) {
+      vid = document.createElement("video");
+      vid.src = o.video;
+      vid.poster = o.photo || "";
+      vid.preload = "auto";
+      vid.muted = true;
+      vid.loop = !o.videoVoice;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("webkit-playsinline", "");
+      vid.style.objectPosition = o.pos || "50% 30%";
+      img.replaceWith(vid);
+      el.classList.add("has-video");
+    }
+    // Tiếng lời mời: tiếng trong video (videoVoice) → file ghi âm → giọng AI có tên khách
+    // (o.audioPromise, tạo trên máy chủ) → giọng máy. File/video phát được cả khi iPhone để im lặng.
+    const named = !(vid && o.videoVoice) && !o.audio && o.audioPromise;
+    const rec = vid && o.videoVoice ? vid : o.audio ? new Audio(o.audio) : named ? new Audio(SILENT) : null;
+    if (rec && rec !== vid) rec.preload = "auto";
+    if (vid && rec === vid) vid.muted = false;
+    // recOk = rec đã có tiếng thật để phát (giọng AI chưa về thì rec chỉ là đoạn im lặng để mở khoá)
+    let recOk = !!rec && !named;
+    // Giọng AI về thì gắn vào rec (đã được mở khoá lúc khách bấm)
+    const namedReady = named
+      ? o.audioPromise.then((v) => { if (v && !recBegun) { rec.src = v.src; if (v.cues) o.cues = v.cues; recOk = true; } }, () => {})
+      : Promise.resolve();
+    const wantVoice = recOk || named || (o.voice !== false && !!synth);
     let started = false, finished = false, heard = false, autoTimer, timers = [];
     if (!wantVoice) voiceBtn.hidden = true;
 
@@ -92,7 +129,9 @@
       clearTimeout(autoTimer);
       timers.forEach(clearTimeout);
       if (el.classList.contains("is-leaving")) return;
-      if (rec) rec.pause(); else if (synth && (synth.speaking || synth.pending)) synth.cancel();
+      if (rec) rec.pause();
+      if (synth && (synth.speaking || synth.pending)) synth.cancel();
+      if (vid) vid.pause();
       if (!finished) { finished = true; o.onSpeak && o.onSpeak(false); }
       el.classList.add("is-leaving");
       o.onDone && o.onDone();
@@ -113,27 +152,32 @@
 
     // fromTap = đang trong lúc khách bấm: phải gọi speak() ngay, không được chờ
     function playRec(onEnd) {
+      recBegun = true;
       try { rec.currentTime = 0; } catch (e) {}
+      rec.muted = false;
+      if (vid && rec === vid) vid.loop = false;
       const p = rec.play();
       if (p && p.catch) p.catch(() => {});
       return true;
     }
     if (rec) {
-      rec.addEventListener("playing", () => { if (rec.muted) return; heard = true; el.classList.remove("needs-tap"); });
+      rec.addEventListener("playing", () => { if (rec.muted || !recOk) return; heard = true; el.classList.remove("needs-tap"); });
       // Chữ hiện theo mốc giây trong o.cues, hoặc chia đều theo độ dài file
       rec.addEventListener("timeupdate", () => {
+        if (!recOk) return;
         const d = rec.duration || 8, t = rec.currentTime;
         const cues = o.cues && o.cues.length ? o.cues : lines.map((_, i) => (i * d * 0.85) / lines.length);
         let cur = -1;
         cues.forEach((c, i) => { if (t >= c) { show(i); cur = i; } });
         speaking(cur);
       });
-      rec.addEventListener("ended", () => { (recEnd || finish)(); recEnd = null; });
+      rec.addEventListener("ended", () => { if (!recOk) return; (recEnd || finish)(); recEnd = null; });
     }
-    let recEnd = null;
+    let recEnd = null, recBegun = false;
 
     function speakAll(fromTap, onEnd) {
-      if (rec) { recEnd = onEnd ? () => setTimeout(onEnd, 400) : () => setTimeout(finish, 500); return playRec(); }
+      if (recOk) { recEnd = onEnd ? () => setTimeout(onEnd, 400) : () => setTimeout(finish, 500); return playRec(); }
+      if (!synth) return false;
       const voice = pickVoice();
       // Máy có danh sách giọng mà không có tiếng Việt → đọc sẽ sai giọng, nên chỉ hiện chữ
       if (!voice && synth.getVoices().length) {
@@ -174,7 +218,7 @@
           const p = rec.play();
           const stop = () => { rec.pause(); rec.muted = false; try { rec.currentTime = 0; } catch (e) {} };
           if (p && p.then) p.then(stop, () => (rec.muted = false)); else stop();
-          return;
+          if (!named || !synth) return; // giọng AI có thể lỗi → mở khoá luôn giọng máy để dự phòng
         }
         try {
           const u = new SpeechSynthesisUtterance("");
@@ -187,20 +231,35 @@
         started = true;
         el.hidden = false;
         requestAnimationFrame(() => el.classList.add("is-in"));
+        // Video chỉ có hình: chạy ngay (không tiếng thì trình duyệt luôn cho tự phát)
+        if (vid && rec !== vid) { const p = vid.play(); if (p && p.catch) p.catch(() => {}); }
 
         const t0 = 1100; // đợi ảnh hiện rõ rồi mới đọc
         let voiced = false;
-        timers.push(setTimeout(() => {
+        // Giọng AI chưa về thì chờ thêm tối đa 4 giây; không kịp hoặc lỗi → giọng máy đọc (vẫn có tên)
+        const wait = named && !recOk ? 4000 : 0;
+        const go = () => {
+          if (finished || el.classList.contains("is-leaving")) return;
           voiced = wantVoice && speakAll(false);
           if (voiced) o.onSpeak && o.onSpeak(true);
           // Sau 2,5 giây vẫn chưa nghe tiếng → máy đã chặn đọc tự động: mời khách chạm nút loa
           if (voiced) timers.push(setTimeout(() => {
             if (heard) return;
-            if (rec) rec.pause(); else synth.cancel();
+            if (rec) rec.pause();
+            if (synth) synth.cancel();
+            if (vid && rec === vid) { vid.muted = true; vid.loop = true; vid.play().catch(() => {}); } // vẫn cho hình chuyển động
             voiced = false;
             el.classList.add("needs-tap");
             o.onSpeak && o.onSpeak(false);
           }, 2500));
+        };
+        timers.push(setTimeout(() => {
+          if (!wait) return go();
+          voiced = true; // đang chờ giọng: để chữ đợi giọng, không hiện trước
+          let done = false;
+          const once = () => { if (!done) { done = true; go(); } };
+          namedReady.then(once);
+          timers.push(setTimeout(once, wait));
         }, t0));
 
         // Dự phòng: chữ vẫn hiện theo nhịp dù máy không đọc được hoặc đọc chậm
@@ -214,7 +273,9 @@
         });
         // Không có giọng → xong sau khi chữ cuối hiện; có giọng → chờ đọc xong (tối đa ~14 giây)
         timers.push(setTimeout(() => !voiced && finish(), at + 400));
-        timers.push(setTimeout(finish, t0 + 14000));
+        // File/video dài hơn 14 giây mà vẫn đang phát có tiếng → chờ phát xong
+        const cap = () => (rec && !rec.paused && !rec.ended && !rec.muted ? timers.push(setTimeout(cap, 1000)) : finish());
+        timers.push(setTimeout(cap, t0 + 14000));
         timers.push(setTimeout(() => el.classList.add("can-skip"), 1500));
       },
     };

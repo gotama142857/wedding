@@ -15,8 +15,8 @@
  */
 
 // ---------- CẤU HÌNH ----------
-const SITE_URL = "https://ten-thiep-cua-ban.vercel.app/"; // địa chỉ thiệp trên Vercel
-const COUPLE = "Minh Anh & Thu Hà";
+const SITE_URL = "https://tuanvu-hohien.vercel.app/"; // địa chỉ thiệp trên Vercel
+const COUPLE = "Tuấn Vũ & Hồ Hiền"; // tên cặp đôi, dùng trong lời mời
 const ROWS = 1000; // số dòng khách mời được tạo sẵn công thức
 
 // ---------- Tên các tab ----------
