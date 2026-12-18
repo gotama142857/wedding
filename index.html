@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#a5161f" />
+  <title>Thiệp mời cưới</title>
+  <meta name="description" content="" />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Be+Vietnam+Pro:wght@300;400;500&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-locked">
+
+  <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+
+  <!-- ============ MỞ THIỆP: phong bì + con dấu ============ -->
+  <div class="opening" id="opening">
+    <div class="opening__bg" data-bg="opening" aria-hidden="true"></div>
+    <div class="opening__inner">
+      <p class="opening__eyebrow">Trân trọng kính mời</p>
+      <p class="opening__guest" data-guest>Quý khách</p>
+
+      <div class="env" id="envelope">
+        <div class="env__back"></div>
+        <div class="env__card">
+          <span class="env__card-seal">囍</span>
+          <span class="env__card-label" data-bind="ceremony"></span>
+          <span class="env__card-names" data-bind="coupleText"></span>
+          <span class="env__card-date" data-bind="dateDots"></span>
+        </div>
+        <div class="env__pocket"></div>
+        <div class="env__flap"></div>
+        <button class="env__seal" id="openBtn" aria-label="Mở thiệp"><span>囍</span></button>
+      </div>
+
+      <p class="opening__hint">Chạm vào con dấu để mở thiệp</p>
+    </div>
+  </div>
+
+  <!-- ============ TRANG BÌA ============ -->
+  <header class="hero" id="top">
+    <div class="hero__media" id="heroMedia"></div>
+    <div class="hero__watermark" aria-hidden="true">囍</div>
+    <div class="hero__frame" aria-hidden="true"></div>
+
+    <div class="hero__content">
+      <p class="hero__eyebrow hero-in" style="--i:0">Save the date</p>
+      <h1 class="hero__names">
+        <span class="split" data-split data-bind="firstName"></span>
+        <span class="hero__amp hero-in" style="--i:6">&amp;</span>
+        <span class="split" data-split data-bind="secondName"></span>
+      </h1>
+      <div class="hero__date hero-in" style="--i:10">
+        <span data-bind="weekday"></span>
+        <strong data-bind="day"></strong>
+        <span data-bind="monthYear"></span>
+      </div>
+      <p class="hero__lunar hero-in" style="--i:12" data-bind="lunar"></p>
+    </div>
+
+    <a class="hero__scroll hero-in" style="--i:14" href="#invite" aria-label="Cuộn xuống">
+      <span>Cuộn xuống</span><i></i>
+    </a>
+  </header>
+
+  <main>
+    <!-- ============ THIỆP MỜI ============ -->
+    <section class="invite" id="invite">
+      <div class="invite__card" data-reveal="rise">
+        <div class="invite__seal">囍</div>
+        <div class="families" id="families"></div>
+
+        <div class="invite__body">
+          <p class="eyebrow">Trân trọng kính mời</p>
+          <p class="invite__guest" data-guest>Quý khách</p>
+          <p class="invite__text" data-bind="inviteText"></p>
+
+          <p class="invite__couple">
+            <span data-bind="firstFull"></span>
+            <span class="invite__amp">&amp;</span>
+            <span data-bind="secondFull"></span>
+          </p>
+
+          <div class="invite__when" id="inviteWhen"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CÔ DÂU & CHÚ RỂ ============ -->
+    <section class="section couple-section" id="couple">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Cô dâu &amp; Chú rể</p>
+        <h2 class="title">Chuyện của <em>hai chúng mình</em></h2>
+      </header>
+      <div class="couple" id="coupleList"></div>
+    </section>
+
+    <!-- ============ DẢI ẢNH TRÍCH DẪN ============ -->
+    <section class="photo-band" id="quoteBand">
+      <div class="band-bg" data-bg="quote" data-parallax aria-hidden="true"></div>
+      <div class="photo-band__content">
+        <blockquote class="photo-band__quote" data-reveal data-bind="quote"></blockquote>
+        <p class="photo-band__sign" data-reveal data-bind="coupleText"></p>
+      </div>
+    </section>
+
+    <!-- ============ SỰ KIỆN ============ -->
+    <section class="section events-section" id="events">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Sự kiện cưới</p>
+        <h2 class="title">Lịch trình <em>ngày vui</em></h2>
+      </header>
+      <div class="events" id="eventList" data-reveal-group></div>
+    </section>
+
+    <!-- ============ CHUYỆN TÌNH ============ -->
+    <section class="section story-section" id="story">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Our story</p>
+        <h2 class="title">Hành trình <em>yêu thương</em></h2>
+      </header>
+      <ol class="timeline" id="storyList"></ol>
+    </section>
+
+    <!-- ============ ALBUM ============ -->
+    <section class="section gallery-section" id="gallery">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Album ảnh cưới</p>
+        <h2 class="title">Những <em>khoảnh khắc</em></h2>
+      </header>
+      <div class="concepts" id="conceptTabs" role="tablist" aria-label="Chọn concept ảnh" data-reveal></div>
+      <div class="concept-info" id="conceptInfo" aria-live="polite"></div>
+      <div class="album" id="album"></div>
+    </section>
+
+    <!-- ============ ĐẾM NGƯỢC ============ -->
+    <section class="countdown-band">
+      <div class="band-bg" data-bg="countdown" data-parallax aria-hidden="true"></div>
+      <p class="eyebrow eyebrow--light" data-reveal>Đếm ngược đến ngày vui</p>
+      <div class="countdown" id="countdown" data-reveal-group>
+        <div><strong data-cd="d">0</strong><span>Ngày</span></div>
+        <div><strong data-cd="h">00</strong><span>Giờ</span></div>
+        <div><strong data-cd="m">00</strong><span>Phút</span></div>
+        <div><strong data-cd="s">00</strong><span>Giây</span></div>
+      </div>
+    </section>
+
+    <!-- ============ RSVP ============ -->
+    <section class="section rsvp-section" id="rsvp">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Xác nhận tham dự</p>
+        <h2 class="title">Bạn sẽ đến <em>chung vui</em> chứ?</h2>
+        <p class="section__lead">Vui lòng phản hồi trước ngày <span data-bind="rsvpDeadline"></span> để gia đình chuẩn bị chu đáo.</p>
+      </header>
+
+      <form class="rsvp" id="rsvpForm" novalidate data-reveal="rise">
+        <div class="choice" role="radiogroup" aria-label="Bạn có tham dự không">
+          <label><input type="radio" name="attend" value="yes" checked /><span>Chắc chắn rồi</span></label>
+          <label><input type="radio" name="attend" value="no" /><span>Rất tiếc, mình bận</span></label>
+        </div>
+
+        <label class="field">
+          <input name="name" required autocomplete="name" placeholder=" " />
+          <span>Họ và tên</span>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <input name="phone" type="tel" autocomplete="tel" placeholder=" " />
+            <span>Số điện thoại</span>
+          </label>
+          <label class="field field--select">
+            <select name="guests">
+              <option value="1">1 người</option>
+              <option value="2">2 người</option>
+              <option value="3">3 người</option>
+              <option value="4">4+ người</option>
+            </select>
+            <span>Số người</span>
+          </label>
+        </div>
+        <label class="field">
+          <textarea name="message" rows="3" placeholder=" "></textarea>
+          <span>Lời chúc gửi cô dâu chú rể</span>
+        </label>
+
+        <!-- Ô bẫy bot: người thật không thấy nên để trống -->
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+
+        <button class="btn btn--solid btn--block" type="submit"><span>Gửi xác nhận</span></button>
+        <p class="rsvp__status" id="rsvpStatus" role="status"></p>
+      </form>
+    </section>
+
+    <!-- ============ MỪNG CƯỚI ============ -->
+    <section class="section gift-section" id="gifts">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow">Hộp mừng cưới</p>
+        <h2 class="title">Gửi <em>yêu thương</em></h2>
+        <p class="section__lead">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng mình.</p>
+      </header>
+      <div data-reveal="zoom" class="gift-trigger-wrap">
+        <button class="lixi" id="giftOpen" aria-haspopup="dialog" aria-controls="giftModal">
+          <span class="lixi__env">
+            <span class="lixi__flap"></span>
+            <span class="lixi__seal">囍</span>
+          </span>
+          <span class="lixi__label">Mở hộp mừng cưới</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="band-bg" data-bg="footer" data-parallax aria-hidden="true"></div>
+    <div class="footer__seal" data-reveal="zoom">囍</div>
+    <p class="footer__names" data-reveal data-bind="coupleText"></p>
+    <p class="footer__date" data-reveal data-bind="dateDots"></p>
+    <p class="footer__thanks" data-reveal>Cảm ơn bạn đã là một phần trong câu chuyện của chúng mình.</p>
+  </footer>
+
+  <!-- ============ HỘP THOẠI MỪNG CƯỚI ============ -->
+  <div class="modal" id="giftModal" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle">
+    <div class="modal__panel">
+      <button class="modal__close" data-close aria-label="Đóng">&times;</button>
+      <p class="eyebrow">Hộp mừng cưới</p>
+      <h3 class="title" id="giftModalTitle">Gửi <em>yêu thương</em></h3>
+      <p class="modal__lead">Cảm ơn tấm lòng của bạn dành cho chúng mình.</p>
+      <div class="gifts" id="giftList"></div>
+    </div>
+  </div>
+
+  <!-- ============ NHẠC ============ -->
+  <div class="music" id="music" hidden>
+    <button class="music__btn music__toggle" id="musicToggle" aria-label="Bật/tắt nhạc" aria-pressed="false">
+      <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <svg class="music__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+    </button>
+    <button class="music__btn music__next" id="musicNext" aria-label="Bài tiếp theo" hidden>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zm10-12v12h2V6h-2z"/></svg>
+    </button>
+    <span class="music__title" id="musicTitle" aria-live="polite"></span>
+  </div>
+  <audio id="bgMusic" preload="none"></audio>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Xem ảnh">
+    <button class="lightbox__close" data-lb="close" aria-label="Đóng">&times;</button>
+    <button class="lightbox__nav lightbox__nav--prev" data-lb="prev" aria-label="Ảnh trước">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <figure class="lightbox__stage"><img alt="" /></figure>
+    <button class="lightbox__nav lightbox__nav--next" data-lb="next" aria-label="Ảnh tiếp">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <p class="lightbox__caption"><span id="lbConcept"></span><span id="lbCount"></span></p>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
