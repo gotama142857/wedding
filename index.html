@@ -25,19 +25,26 @@
       <p class="opening__guest" data-guest>Quý khách</p>
 
       <div class="env" id="envelope">
-        <div class="env__back"></div>
-        <div class="env__card">
-          <span class="env__card-seal">囍</span>
-          <span class="env__card-label" data-bind="ceremony"></span>
-          <span class="env__card-names" data-bind="coupleText"></span>
-          <span class="env__card-date" data-bind="dateDots"></span>
+        <div class="env__body">
+          <div class="env__back"></div>
+          <div class="env__card">
+            <span class="env__card-seal">囍</span>
+            <span class="env__card-label" data-bind="ceremony"></span>
+            <span class="env__card-names" data-bind="coupleText"></span>
+            <span class="env__card-date" data-bind="dateDots"></span>
+            <span class="env__card-to">Kính gửi <b data-guest>Quý khách</b></span>
+          </div>
+          <div class="env__pocket"></div>
+          <div class="env__flap" aria-hidden="true"><i class="env__flap-out"></i><i class="env__flap-in"></i></div>
+          <!-- Con dấu sáp: hai nửa ghép lại, bấm vào thì vỡ đôi -->
+          <button class="env__seal" id="openBtn" aria-label="Mở thiệp">
+            <span class="env__wax env__wax--l" aria-hidden="true"><b>囍</b></span>
+            <span class="env__wax env__wax--r" aria-hidden="true"><b>囍</b></span>
+          </button>
         </div>
-        <div class="env__pocket"></div>
-        <div class="env__flap"></div>
-        <button class="env__seal" id="openBtn" aria-label="Mở thiệp"><span>囍</span></button>
       </div>
 
-      <p class="opening__hint">Chạm vào con dấu để mở thiệp</p>
+      <p class="opening__hint"><span class="opening__tap" aria-hidden="true"></span>Chạm vào con dấu để mở thiệp</p>
     </div>
   </div>
 

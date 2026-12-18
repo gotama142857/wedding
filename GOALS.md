@@ -21,14 +21,14 @@ Mỗi goal là một section, làm **lần lượt** (hoặc tối đa 2–3 cá
 ## 1. Mở thiệp — phong bì & con dấu
 `#opening` · index.html ~dòng 20
 
-- [ ] Phong bì giấy có texture và chiều sâu 3D
-- [ ] Con dấu sáp đỏ chữ 囍 nổi khối, gợi ý "chạm để mở" có nhịp thở
-- [ ] Nắp lật mềm, thiệp trượt ra có tên khách (`?to=`)
-- [ ] Giữ nguyên luồng bấm trong `main.js`: unlock pháo hoa, `music.start()`, `greeting.prime()`
+- [x] Phong bì giấy có texture và chiều sâu 3D
+- [x] Con dấu sáp đỏ chữ 囍 nổi khối, gợi ý "chạm để mở" có nhịp thở
+- [x] Nắp lật mềm, thiệp trượt ra có tên khách (`?to=`)
+- [x] Giữ nguyên luồng bấm trong `main.js`: unlock pháo hoa, `music.start()`, `greeting.prime()`
       phải gọi **ngay trong lúc bấm** (iPhone)
 
 **Xong khi:** bấm con dấu vẫn mở thiệp, màn chào phát bình thường, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 2. Trang bìa
 `header.hero#top` · ~dòng 62

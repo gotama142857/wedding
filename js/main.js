@@ -611,6 +611,21 @@
     if (!reduceMotion) setTimeout(startPetals, 600);
   }
 
+  // Phong bì nghiêng nhẹ theo chuột (máy tính) hoặc theo ngón tay đang chạm (điện thoại)
+  if (!reduceMotion) {
+    const body = $(".env__body", envelope);
+    const tilt = (x, y) => {
+      if (envelope.classList.contains("is-open")) return;
+      const r = envelope.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (innerWidth / 2)));
+      const dy = Math.max(-1, Math.min(1, (y - (r.top + r.height / 2)) / (innerHeight / 2)));
+      body.style.setProperty("--ry", `${(dx * 9).toFixed(2)}deg`);
+      body.style.setProperty("--rx", `${(-dy * 7).toFixed(2)}deg`);
+    };
+    opening.addEventListener("pointermove", (e) => tilt(e.clientX, e.clientY));
+    opening.addEventListener("pointerleave", () => { body.style.setProperty("--rx", "0deg"); body.style.setProperty("--ry", "0deg"); });
+  }
+
   $("#openBtn").addEventListener("click", () => {
     if (envelope.classList.contains("is-open")) return;
     opening.classList.add("is-open");
@@ -623,7 +638,8 @@
     if (greeting) greeting.prime();
     if (fireworks) setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
 
-    const enterAt = reduceMotion ? 0 : 1900;
+    // Đợi thiệp rút ra và hiện tên khách một nhịp rồi mới sang màn chào
+    const enterAt = reduceMotion ? 0 : 2900;
     setTimeout(() => {
       opening.classList.add("is-leaving");
       if (greeting) greeting.play();
