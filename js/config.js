@@ -160,6 +160,14 @@ window.WEDDING = {
     ],
   },
 
+  // Pháo hoa khi khách bấm mở thiệp. Tiếng nổ được tạo ngay trong trình duyệt
+  // (Web Audio), không dùng file âm thanh nên không lo bản quyền.
+  fireworks: {
+    enabled: true,
+    sound: true,      // false = chỉ có hình, không có tiếng
+    volume: 0.5,      // 0 → 1
+  },
+
   // Nhạc nền: chép file .mp3 vào assets/music/ rồi khai báo bên dưới.
   // Trình duyệt không cho tự phát nhạc khi khách chưa bấm gì, nên nhạc
   // bắt đầu ngay khi khách bấm "Mở thiệp".

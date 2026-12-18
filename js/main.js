@@ -646,11 +646,19 @@
   // ============================================================
   const opening = $("#opening");
   const envelope = $("#envelope");
+  const FX = W.fireworks || {};
+  const fireworks = window.Fireworks && FX.enabled !== false && !reduceMotion
+    ? Fireworks.create($("#fireworks"), { sound: FX.sound !== false, volume: FX.volume })
+    : null;
   $("#openBtn").addEventListener("click", () => {
     if (envelope.classList.contains("is-open")) return;
     opening.classList.add("is-open");
     envelope.classList.add("is-open");
     music.start(); // phải gọi ngay trong lúc bấm thì trình duyệt mới cho phát nhạc
+    if (fireworks) {
+      fireworks.unlock(); // mở khoá âm thanh ngay trong lúc bấm (bắt buộc trên iPhone)
+      setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
+    }
 
     const enterAt = reduceMotion ? 0 : 1900;
     setTimeout(() => {

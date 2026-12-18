@@ -669,6 +669,9 @@ body.is-opened .split .ch {
    CÁNH HOA, NHẠC, LIGHTBOX
    ============================================================ */
 .petals { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+/* Pháo hoa khi mở thiệp: nằm trên màn mở thiệp, không chặn thao tác */
+.fireworks { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 110; pointer-events: none; display: none; }
+.fireworks.is-active { display: block; }
 
 .music {
   position: fixed; z-index: 60; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));
