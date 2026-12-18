@@ -137,13 +137,13 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 5. Dải ảnh trích dẫn
 `section.photo-band#quoteBand` · ~dòng 120
 
-- [ ] Ảnh nền toàn màn hình trôi parallax
-- [ ] Câu trích dẫn hiện từng từ theo nhịp cuộn (có thể ghim ngắn)
-- [ ] Chữ 囍 tự vẽ nét khi vào khung, chữ ký hai người bằng script
-- [ ] Chữ luôn đọc rõ trên ảnh
+- [x] Ảnh nền toàn màn hình trôi parallax
+- [x] Câu trích dẫn hiện từng từ theo nhịp cuộn (có thể ghim ngắn)
+- [x] Chữ 囍 tự vẽ nét khi vào khung, chữ ký hai người bằng script
+- [x] Chữ luôn đọc rõ trên ảnh
 
 **Xong khi:** cuộn qua thấy rõ hiệu ứng, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 6. Sự kiện
 `section#events` · ~dòng 130
