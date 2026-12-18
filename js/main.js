@@ -562,7 +562,7 @@
     const nextBtn = $("#musicNext");
     const titleEl = $("#musicTitle");
     let list = (M.playlist?.length ? M.playlist : M.src ? [{ src: M.src }] : []).filter((t) => t && t.src);
-    if (!M.enabled || !list.length) return { start() {}, duck() {} };
+    if (!M.enabled || !list.length) return { start() {}, duck() {}, resume() {} };
     if (M.shuffle) list = [...list].sort(() => Math.random() - 0.5);
 
     const volume = Math.min(1, Math.max(0, M.volume ?? 0.6));
@@ -606,9 +606,31 @@
       }
     }
     function pause() { wantPlay = false; setUI(false); fade(0, 400, () => audio.pause()); }
+    // iPhone chỉ cho một nguồn tiếng phát tại một lúc: khi giọng đọc lời mời
+    // bắt đầu, máy tự dừng nhạc nền. Gọi hàm này để phát tiếp nếu khách chưa tắt.
+    function resume() {
+      if (!wantPlay || !audio.paused) return;
+      try { audio.volume = 0; } catch {}
+      const p = audio.play();
+      if (p && p.then) p.then(() => fade(volume, 1500), () => waitTap());
+    }
+    // Nếu máy vẫn chặn phát lại thì chờ lần chạm kế tiếp của khách (chạm, cuộn) rồi phát
+    let tapWaiting = false;
+    function waitTap() {
+      if (tapWaiting) return;
+      tapWaiting = true;
+      const go = () => {
+        ["touchend", "click", "keydown"].forEach((ev) => document.removeEventListener(ev, go, true));
+        tapWaiting = false;
+        resume();
+      };
+      ["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, go, true));
+    }
     function next() { load(idx + 1); if (wantPlay) play(); }
 
-    audio.addEventListener("playing", () => { failures = 0; showTitle(); });
+    audio.addEventListener("playing", () => { failures = 0; setUI(true); showTitle(); });
+    // Nút nhạc luôn khớp với việc nhạc có đang kêu thật hay không
+    audio.addEventListener("pause", () => setUI(false));
     audio.addEventListener("ended", () => !audio.loop && next());
     audio.addEventListener("error", () => {
       console.warn("[Nhạc] Không phát được:", list[idx].src);
@@ -628,10 +650,14 @@
         if (M.autoplay !== false) play();
       },
       // Nhỏ nhạc lại khi có giọng đọc, đọc xong thì trả về như cũ
+      // (nếu máy đã tự dừng nhạc trong lúc đọc thì phát tiếp)
       duck(on) {
-        if (!wantPlay || audio.paused) return;
+        if (!wantPlay) return;
+        if (!on && audio.paused) return resume();
+        if (audio.paused) return;
         fade(on ? volume * 0.25 : volume, on ? 600 : 1500);
       },
+      resume,
     };
   }
 
@@ -689,6 +715,7 @@
   function enterSite() {
     if (entered) return;
     entered = true;
+    music.resume();
     document.body.classList.remove("is-locked");
     document.body.classList.add("is-opened");
     initReveal();
