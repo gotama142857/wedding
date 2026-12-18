@@ -174,44 +174,75 @@
       <header class="section__head" data-reveal>
         <p class="eyebrow">Xác nhận tham dự</p>
         <h2 class="title">Bạn sẽ đến <em>chung vui</em> chứ?</h2>
-        <p class="section__lead">Vui lòng phản hồi trước ngày <span data-bind="rsvpDeadline"></span> để gia đình chuẩn bị chu đáo.</p>
+        <p class="section__lead">Sự hiện diện của bạn là niềm vinh hạnh của gia đình chúng tôi.</p>
       </header>
 
-      <form class="rsvp" id="rsvpForm" novalidate data-reveal="rise">
-        <div class="choice" role="radiogroup" aria-label="Bạn có tham dự không">
-          <label><input type="radio" name="attend" value="yes" checked /><span>Chắc chắn rồi</span></label>
-          <label><input type="radio" name="attend" value="no" /><span>Rất tiếc, mình bận</span></label>
+      <!-- Thiệp hồi âm -->
+      <form class="rsvp" id="rsvpForm" novalidate data-reveal="rise" data-attend="yes">
+        <div class="rsvp__head">
+          <span class="rsvp__seal" aria-hidden="true">囍</span>
+          <p class="rsvp__title">Thiệp hồi âm</p>
+          <p class="rsvp__deadline">Xin hồi âm trước <b data-bind="rsvpDeadline"></b></p>
         </div>
 
-        <label class="field">
-          <input name="name" required autocomplete="name" placeholder=" " />
-          <span>Họ và tên</span>
-        </label>
-        <div class="field-row">
+        <div class="rsvp__fields">
+          <div class="choice" role="radiogroup" aria-label="Bạn có tham dự không">
+            <label class="choice__opt">
+              <input type="radio" name="attend" value="yes" checked />
+              <span class="choice__card">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="19" cy="27" r="11" /><circle cx="29" cy="27" r="11" /><path d="M24 8l2.5 4h-5z" /></svg>
+                <b>Sẽ tham dự</b><small>Chắc chắn rồi!</small>
+              </span>
+            </label>
+            <label class="choice__opt">
+              <input type="radio" name="attend" value="no" />
+              <span class="choice__card">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="34" height="24" rx="2" /><path d="M7 15l17 12 17-12" /><path d="M24 34.5c-3-2-5-3.6-5-5.6a2.6 2.6 0 015-1 2.6 2.6 0 015 1c0 2-2 3.6-5 5.6z" /></svg>
+                <b>Rất tiếc</b><small>Mình bận mất rồi</small>
+              </span>
+            </label>
+          </div>
+
           <label class="field">
-            <input name="phone" type="tel" autocomplete="tel" placeholder=" " />
-            <span>Số điện thoại</span>
+            <input name="name" required autocomplete="name" placeholder=" " />
+            <span>Họ và tên</span>
           </label>
-          <label class="field field--select">
-            <select name="guests">
-              <option value="1">1 người</option>
-              <option value="2">2 người</option>
-              <option value="3">3 người</option>
-              <option value="4">4+ người</option>
-            </select>
-            <span>Số người</span>
+          <div class="field-row">
+            <label class="field">
+              <input name="phone" type="tel" autocomplete="tel" placeholder=" " />
+              <span>Số điện thoại</span>
+            </label>
+            <label class="field field--select">
+              <select name="guests">
+                <option value="1">1 người</option>
+                <option value="2">2 người</option>
+                <option value="3">3 người</option>
+                <option value="4">4+ người</option>
+              </select>
+              <span>Số người</span>
+            </label>
+          </div>
+          <label class="field">
+            <textarea name="message" rows="3" placeholder=" "></textarea>
+            <span>Lời chúc gửi cô dâu chú rể</span>
           </label>
+
+          <!-- Ô bẫy bot: người thật không thấy nên để trống -->
+          <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+
+          <button class="btn btn--solid btn--block" type="submit"><span>Gửi hồi âm</span></button>
+          <p class="rsvp__status" id="rsvpStatus" role="status"></p>
         </div>
-        <label class="field">
-          <textarea name="message" rows="3" placeholder=" "></textarea>
-          <span>Lời chúc gửi cô dâu chú rể</span>
-        </label>
 
-        <!-- Ô bẫy bot: người thật không thấy nên để trống -->
-        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-
-        <button class="btn btn--solid btn--block" type="submit"><span>Gửi xác nhận</span></button>
-        <p class="rsvp__status" id="rsvpStatus" role="status"></p>
+        <!-- Gửi xong: phong bì gấp lại bay đi, hiện lời cảm ơn -->
+        <div class="rsvp__done" aria-live="polite" hidden>
+          <div class="rsvp__fly" aria-hidden="true">
+            <svg viewBox="0 0 120 84"><rect x="2" y="2" width="116" height="80" rx="4" class="rf-body" /><path d="M2 6l58 42 58-42" class="rf-flap" /><circle cx="60" cy="47" r="9" class="rf-seal" /></svg>
+          </div>
+          <p class="rsvp__thanks">Cảm ơn <span class="rsvp__thanks-name"></span>!</p>
+          <p class="rsvp__thanks-text"></p>
+          <button class="btn btn--sm" type="button" id="rsvpAgain">Gửi thêm lời chúc</button>
+        </div>
       </form>
     </section>
 

@@ -465,7 +465,18 @@
   const form = $("#rsvpForm");
   if (!W.rsvp?.enabled) $("#rsvp").remove();
   else {
+    const done = $(".rsvp__done", form);
     if (guest) form.elements.name.value = guest;
+    // "Rất tiếc" → ẩn ô số người
+    form.addEventListener("change", (ev) => {
+      if (ev.target.name === "attend") form.dataset.attend = ev.target.value;
+    });
+    $("#rsvpAgain").addEventListener("click", () => {
+      form.classList.remove("is-sent");
+      done.hidden = true;
+      if (guest) form.elements.name.value = guest;
+      form.elements.name.focus({ preventScroll: true });
+    });
     form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const status = $("#rsvpStatus");
@@ -502,8 +513,16 @@
           localStorage.setItem("rsvp-demo", JSON.stringify(list));
           console.info("[RSVP demo] Chưa cấu hình endpoint, dữ liệu lưu localStorage:", data);
         }
-        status.textContent = data.attend === "yes" ? "Cảm ơn bạn! Hẹn gặp bạn trong ngày vui." : "Cảm ơn lời chúc của bạn.";
+        // Lời cảm ơn có tên khách (textContent → không chèn HTML)
+        $(".rsvp__thanks-name", done).textContent = String(data.name).trim();
+        $(".rsvp__thanks-text", done).textContent = data.attend === "yes"
+          ? "Hẹn gặp bạn trong ngày vui của chúng mình."
+          : "Tiếc quá! Cảm ơn lời chúc của bạn, chúng mình đã nhận được.";
+        status.textContent = "";
         form.reset();
+        form.dataset.attend = "yes";
+        done.hidden = false;
+        requestAnimationFrame(() => form.classList.add("is-sent"));
       } catch (err) {
         status.textContent = "Có lỗi xảy ra, vui lòng thử lại.";
         console.error(err);

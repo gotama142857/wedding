@@ -160,14 +160,14 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 7. Xác nhận tham dự (RSVP)
 `section#rsvp` · ~dòng 158
 
-- [ ] Form như "thiệp hồi âm"
-- [ ] "Sẽ tham dự / Rất tiếc" là hai thẻ lớn có biểu tượng
-- [ ] Hạn hồi âm (`rsvp.deadline`) nổi bật
-- [ ] Gửi thành công có hiệu ứng (phong bì bay / tim nở) + lời cảm ơn có tên khách
-- [ ] Giữ nguyên tên trường form, honeypot `.hp`, tự điền tên từ `?to=`, gửi về Google Apps Script
+- [x] Form như "thiệp hồi âm"
+- [x] "Sẽ tham dự / Rất tiếc" là hai thẻ lớn có biểu tượng
+- [x] Hạn hồi âm (`rsvp.deadline`) nổi bật
+- [x] Gửi thành công có hiệu ứng (phong bì bay / tim nở) + lời cảm ơn có tên khách
+- [x] Giữ nguyên tên trường form, honeypot `.hp`, tự điền tên từ `?to=`, gửi về Google Apps Script
 
 **Xong khi:** gửi thử ở chế độ demo chạy được, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 8. Mừng cưới & chân trang
 `section#gifts` + hộp thoại (~dòng 204, 230) · `footer.footer` (~dòng 222)
