@@ -573,7 +573,7 @@
     const nextBtn = $("#musicNext");
     const titleEl = $("#musicTitle");
     let list = (M.playlist?.length ? M.playlist : M.src ? [{ src: M.src }] : []).filter((t) => t && t.src);
-    if (!M.enabled || !list.length) return { start() {} };
+    if (!M.enabled || !list.length) return { start() {}, duck() {} };
     if (M.shuffle) list = [...list].sort(() => Math.random() - 0.5);
 
     const volume = Math.min(1, Math.max(0, M.volume ?? 0.6));
@@ -638,6 +638,11 @@
         box.hidden = false;
         if (M.autoplay !== false) play();
       },
+      // Nhỏ nhạc lại khi có giọng đọc, đọc xong thì trả về như cũ
+      duck(on) {
+        if (!wantPlay || audio.paused) return;
+        fade(on ? volume * 0.25 : volume, on ? 600 : 1500);
+      },
     };
   }
 
@@ -650,11 +655,42 @@
   const fireworks = window.Fireworks && FX.enabled !== false && !reduceMotion
     ? Fireworks.create($("#fireworks"), { sound: FX.sound !== false, volume: FX.volume })
     : null;
+  // Ảnh động vợ chồng đọc lời mời (hiện giữa lúc mở phong bì và trang bìa)
+  const GR = W.greeting || {};
+  const greeting = window.Greeting && GR.enabled !== false && GR.photo
+    ? Greeting.create($("#greet"), {
+        photo: GR.photo,
+        pos: GR.pos,
+        voice: GR.voice,
+        rate: GR.rate,
+        lines: [
+          { kind: "eyebrow", text: "Trân trọng kính mời" },
+          { kind: "guest", text: guest || "Quý khách" },
+          { kind: "text", text: fam ? `đến dự ${fam.ceremony} của` : "đến chung vui trong ngày cưới của" },
+          { kind: "couple", text: `${first.name} & ${second.name}`, say: `${first.name} và ${second.name}` },
+        ],
+        onSpeak: (on) => music.duck(on),
+        onDone: enterSite,
+      })
+    : null;
+
+  let entered = false;
+  function enterSite() {
+    if (entered) return;
+    entered = true;
+    document.body.classList.remove("is-locked");
+    document.body.classList.add("is-opened");
+    initReveal();
+    initParallax();
+    if (!reduceMotion) setTimeout(startPetals, 600);
+  }
+
   $("#openBtn").addEventListener("click", () => {
     if (envelope.classList.contains("is-open")) return;
     opening.classList.add("is-open");
     envelope.classList.add("is-open");
     music.start(); // phải gọi ngay trong lúc bấm thì trình duyệt mới cho phát nhạc
+    if (greeting) greeting.prime(); // mở khoá giọng đọc ngay trong lúc bấm (bắt buộc trên iPhone)
     if (fireworks) {
       fireworks.unlock(); // mở khoá âm thanh ngay trong lúc bấm (bắt buộc trên iPhone)
       setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
@@ -663,11 +699,8 @@
     const enterAt = reduceMotion ? 0 : 1900;
     setTimeout(() => {
       opening.classList.add("is-leaving");
-      document.body.classList.remove("is-locked");
-      document.body.classList.add("is-opened");
-      initReveal();
-      initParallax();
-      if (!reduceMotion) setTimeout(startPetals, 600);
+      if (greeting) greeting.play();
+      else enterSite();
     }, enterAt);
     setTimeout(() => opening.classList.add("is-gone"), enterAt + (reduceMotion ? 0 : 1000));
   });

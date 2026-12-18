@@ -126,6 +126,96 @@ main, header, footer { position: relative; z-index: 1; }
 @keyframes openingIn { from { opacity: 0; transform: translateY(24px); } }
 @keyframes hintPulse { 50% { opacity: 0.45; } }
 
+/* ============================================================
+   ẢNH ĐỘNG — vợ chồng đọc lời mời
+   ============================================================ */
+.greet {
+  position: fixed; inset: 0; z-index: 105; overflow: hidden; cursor: pointer;
+  background: #f4f2f0; opacity: 0; transition: opacity 1.1s var(--ease);
+}
+.greet[hidden] { display: none; }
+.greet.is-in { opacity: 1; }
+.greet.is-leaving { opacity: 0; pointer-events: none; transition-duration: 1s; }
+.greet__bg { /* hai bên ảnh trên màn hình ngang: chính ảnh đó, làm mờ */
+  position: absolute; inset: -60px; background: center 30% / cover no-repeat;
+  filter: blur(28px) saturate(0.9) brightness(1.04); opacity: 0.55;
+}
+.greet__stage {
+  position: absolute; top: 0; bottom: 0; left: 50%; width: min(100vw, 74vh); transform: translateX(-50%);
+  overflow: hidden;
+}
+@media (min-aspect-ratio: 3/4) {
+  .greet__stage {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+}
+.greet__photo { position: absolute; inset: 0; transform-origin: 50% 30%; }
+.greet__photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 28%; }
+/* Chuyển động "sống": tiến lại gần thật chậm + đung đưa và thở rất nhẹ */
+.greet.is-in .greet__photo img { animation: greetZoom 16s cubic-bezier(0.22, 0.6, 0.3, 1) forwards; }
+.greet.is-in .greet__photo { animation: greetSway 7.5s ease-in-out infinite alternate; }
+@keyframes greetZoom { from { transform: scale(1.02); } to { transform: scale(1.16); } }
+@keyframes greetSway {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(3px, -4px, 0) rotate(0.25deg) scale(1.008); }
+  100% { transform: translate3d(-3px, -1px, 0) rotate(-0.2deg) scale(1.004); }
+}
+.greet__shine { /* vệt sáng lướt qua ảnh */
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%) 0 0 / 260% 100% no-repeat;
+  background-position: 160% 0;
+}
+.greet.is-in .greet__shine { animation: greetShine 6s ease-in-out 1.4s infinite; }
+@keyframes greetShine { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
+.greet__sparkles i {
+  position: absolute; width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffe7b0 40%, rgba(255, 215, 140, 0) 70%);
+  opacity: 0; animation: greetSpark var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes greetSpark {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.1); }
+}
+.greet__veil { /* nền trắng mờ phía dưới để chữ dễ đọc */
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52%; pointer-events: none;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.86) 45%, rgba(255, 255, 255, 0) 100%);
+}
+.greet__text {
+  position: absolute; left: 0; right: 0; bottom: 0; text-align: center;
+  padding: 0 1.5rem calc(4.6rem + env(safe-area-inset-bottom));
+}
+.greet__line {
+  margin: 0; opacity: 0; transform: translateY(14px); filter: blur(6px);
+  transition: opacity 1s var(--ease), transform 1.2s var(--ease), filter 1s var(--ease);
+}
+.greet__line.is-on { opacity: 1; transform: none; filter: none; }
+.greet__line--eyebrow { font: 500 12px/1.4 var(--f-sans); letter-spacing: 0.38em; text-transform: uppercase; color: var(--red); }
+.greet__line--guest {
+  margin: 0.35rem 0 0.6rem; font: 400 clamp(2.6rem, 11vw, 4rem)/1.1 var(--f-script); color: var(--red);
+  word-break: break-word;
+}
+.greet__line--text { font: italic 400 clamp(1.05rem, 4.4vw, 1.3rem)/1.4 var(--f-display); color: var(--ink); }
+.greet__line--couple {
+  margin-top: 0.35rem; font: 500 clamp(1.2rem, 5.4vw, 1.6rem)/1.3 var(--f-display);
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--red-deep);
+}
+.greet__line.is-speaking { text-shadow: 0 0 18px rgba(165, 22, 31, 0.22); }
+.greet__enter {
+  position: absolute; right: 1rem; bottom: calc(1.1rem + env(safe-area-inset-bottom));
+  padding: 0.55rem 1.1rem; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font: 500 12px/1 var(--f-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red);
+  cursor: pointer; opacity: 0; transition: opacity 0.6s, background 0.3s, color 0.3s;
+}
+.greet.can-skip .greet__enter { opacity: 0.75; }
+.greet.is-done .greet__enter { opacity: 1; background: var(--red); color: #fff; border-color: var(--red); }
+@media (prefers-reduced-motion: reduce) {
+  .greet.is-in .greet__photo, .greet.is-in .greet__photo img, .greet.is-in .greet__shine, .greet__sparkles i { animation: none; }
+  .greet__line { filter: none; transform: none; }
+}
+
 /* Phong bì */
 .env {
   position: relative; width: min(82vw, 360px); aspect-ratio: 1.5; margin: 0 auto;

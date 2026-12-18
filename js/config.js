@@ -162,6 +162,16 @@ window.WEDDING = {
 
   // Pháo hoa khi khách bấm mở thiệp. Tiếng nổ được tạo ngay trong trình duyệt
   // (Web Audio), không dùng file âm thanh nên không lo bản quyền.
+  // Ảnh động sau khi mở thiệp: ảnh hai người chuyển động nhẹ, giọng đọc lời mời
+  // (giọng tiếng Việt có sẵn trên máy khách; máy không có thì chỉ hiện chữ).
+  greeting: {
+    enabled: true,
+    photo: "assets/images/couple.jpg",
+    pos: "50% 30%",   // điểm lấy nét khi ảnh bị cắt
+    voice: true,      // false = chỉ hiện chữ, không đọc
+    rate: 0.92,       // tốc độ đọc (1 = bình thường)
+  },
+
   fireworks: {
     enabled: true,
     sound: true,      // false = chỉ có hình, không có tiếng
