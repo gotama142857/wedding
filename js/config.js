@@ -169,7 +169,11 @@ window.WEDDING = {
     photo: "assets/images/couple.jpg",
     pos: "50% 30%",   // điểm lấy nét khi ảnh bị cắt
     voice: true,      // false = chỉ hiện chữ, không đọc
-    rate: 0.92,       // tốc độ đọc (1 = bình thường)
+    rate: 0.92,       // tốc độ đọc giọng máy (1 = bình thường)
+    // File ghi âm lời mời (vd. hai bạn tự đọc), đặt vào assets/voice/ rồi ghi đường dẫn.
+    // Có file thì phát file thay cho giọng máy, nghe được cả khi iPhone để im lặng.
+    audio: "",        // vd. "assets/voice/loi-moi.m4a"
+    cues: [],         // giây bắt đầu của từng dòng chữ, vd. [0, 1.8, 3.4, 5.6]; để trống = chia đều
   },
 
   fireworks: {

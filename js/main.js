@@ -663,6 +663,8 @@
         pos: GR.pos,
         voice: GR.voice,
         rate: GR.rate,
+        audio: GR.audio,
+        cues: GR.cues,
         lines: [
           { kind: "eyebrow", text: "Trân trọng kính mời" },
           { kind: "guest", text: guest || "Quý khách" },
@@ -689,12 +691,13 @@
     if (envelope.classList.contains("is-open")) return;
     opening.classList.add("is-open");
     envelope.classList.add("is-open");
-    music.start(); // phải gọi ngay trong lúc bấm thì trình duyệt mới cho phát nhạc
-    if (greeting) greeting.prime(); // mở khoá giọng đọc ngay trong lúc bấm (bắt buộc trên iPhone)
-    if (fireworks) {
-      fireworks.unlock(); // mở khoá âm thanh ngay trong lúc bấm (bắt buộc trên iPhone)
-      setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
-    }
+    // iPhone đang gạt chế độ im lặng vẫn phát tiếng (iOS 17 trở lên); phải đặt trước khi phát bất cứ gì
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    // Mọi thứ có tiếng phải được gọi ngay trong lúc bấm thì iPhone mới cho phát
+    if (fireworks) fireworks.unlock();
+    music.start();
+    if (greeting) greeting.prime();
+    if (fireworks) setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
 
     const enterAt = reduceMotion ? 0 : 1900;
     setTimeout(() => {
