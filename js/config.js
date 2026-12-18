@@ -10,19 +10,33 @@
  */
 const IMG = {
   // Ảnh chính thức (assets/images/official/). Ngang 1086×724, dọc 724×1086.
-  bienNamTay:   "assets/images/official/1827E72A-DCA6-40FD-B622-2638D714C1D1_1_105_c.jpeg", // dọc  — biển, dắt tay, mây hồng
-  hoToanCanh:   "assets/images/official/3EB3B220-743E-4F51-A17B-BDD9BA80FE09_1_105_c.jpeg", // ngang — hồ núi toàn cảnh, nhiều trời
-  bienDiDao:    "assets/images/official/4280ACE1-7A17-437E-A7EF-D8D21DF61927_1_105_c.jpeg", // ngang — biển, dắt tay đi dạo
-  coNamTay:     "assets/images/official/7E05F1F9-6C45-4F17-858D-565C9173D3C2_1_105_c.jpeg", // dọc  — bãi cỏ, áo vest trắng
-  bienNgamSong: "assets/images/official/813FDD0C-076A-4273-8252-7E6969AAF9CE_1_105_c.jpeg", // ngang — biển hoàng hôn
-  hoDung:       "assets/images/official/ABC7612B-BDCF-4C65-9221-BCD1D8FE96F1_1_105_c.jpeg", // dọc  — hồ núi, đứng cạnh nhau
-  hoVoanBay:    "assets/images/official/B0989F77-F4A7-44D6-9B10-749487CC0673_1_105_c.jpeg", // ngang — hồ núi, voan bay
-  trongNha:     "assets/images/official/B19D5463-68EE-4106-B51E-F7980BB7FC6A_1_105_c.jpeg", // dọc  — phòng trắng, đèn chùm
-  bienHoangHon: "assets/images/official/D010F13B-A417-42FB-933F-2E7352D1EA37_1_105_c.jpeg", // dọc  — hoàng hôn rực, voan bay
-  hoOmNhau:     "assets/images/official/D558CC72-AF72-4760-B98D-4228F3A25E9D_1_105_c.jpeg", // ngang — hồ núi, ôm nhau
-  bienHonTay:   "assets/images/official/F5E828E7-9AF8-4279-8CA7-C28DD9510DB0_1_105_c.jpeg", // dọc  — chú rể hôn tay cô dâu
-  bienCuoi:     "assets/images/official/F942BFD7-49DD-4371-B7E8-1E6902E2B105_1_105_c.jpeg", // ngang — biển, cả hai cười
-  troiXanh:     "assets/images/official/FA8C1713-CF1A-4B54-BB56-11E0891E39A1_1_105_c.jpeg", // dọc  — trời xanh mây trắng
+  coXa:           "assets/images/official/03FF819A-DF67-4106-9561-44B5812CE518_1_105_c.jpeg", // dọc   — đồng cỏ, hai người nhỏ giữa khung
+  studioHoaGiay:  "assets/images/official/0A86CCFF-0044-4B94-8E8F-EFD3ECFCB8A9_1_105_c.jpeg", // dọc   — studio trắng, hoa giấy rơi
+  bienGioHoa:     "assets/images/official/11798D63-B715-4E05-BE87-8B59E2BC34A6_1_105_c.jpeg", // dọc   — biển hoàng hôn, cô dâu giơ hoa
+  coDau:          "assets/images/official/2260ED9C-35F4-4C7C-A0D2-B7D98AB788B4_1_105_c.jpeg", // dọc   — chân dung cô dâu (studio trắng)
+  phongDenChum:   "assets/images/official/27DF8FDE-4D9F-4DDB-9C55-6F7FFB6C359A_1_105_c.jpeg", // dọc   — phòng đèn chùm, nắng hồng
+  hoMayDen:       "assets/images/official/36148EE2-42D5-475A-BD36-C745D8D650F0_1_105_c.jpeg", // ngang — hồ núi, trời mây, đứng ôm
+  studioDung:     "assets/images/official/3BD1AFF8-1464-4C5E-B453-AE2B6EB0068B_1_105_c.jpeg", // dọc   — studio trắng, đứng cạnh nhau
+  bienNgamSong:   "assets/images/official/5AE5212C-9F46-4A2B-AD42-4B372DD88FF2_1_105_c.jpeg", // ngang — biển hoàng hôn, nhìn hai phía
+  hoTroiXanh:     "assets/images/official/5ECC6362-635B-4237-9AD6-D3C0D41EA065_1_105_c.jpeg", // ngang — hồ núi, nửa trên là trời xanh mây
+  bienDiDao:      "assets/images/official/6914EB66-E6EC-41DE-A509-DA34FBAE63AE_1_105_c.jpeg", // ngang — biển, dắt tay đi dạo
+  phongHong:      "assets/images/official/6D92E1F0-4620-4893-827B-1A58FDBB934F_1_105_c.jpeg", // dọc   — phòng hồng, chú rể vest trắng bên trái
+  bienBeNhau:     "assets/images/official/6E78FB57-34BD-4EB4-837B-E73BEA66C5B5_1_105_c.jpeg", // dọc   — biển, bế nhau cận cảnh
+  coDatTay:       "assets/images/official/736D934D-D743-4197-9231-CA3EF3C3EEB6_1_105_c.jpeg", // ngang — đồng cỏ, dắt tay
+  hoVoanBay:      "assets/images/official/96CAE559-7C82-42A7-8F9B-343C912BBFD5_1_105_c.jpeg", // dọc   — hồ núi, voan bay, nhiều trời
+  coDiDao:        "assets/images/official/990E93C3-D1B5-4340-9FF1-97028A3D2E9C_1_105_c.jpeg", // ngang — đồng cỏ, đi dạo, rừng phía sau
+  studioDung2:    "assets/images/official/A6DD74CC-1CB8-4118-8F04-4B1943A22206_1_105_c.jpeg", // dọc   — studio trắng, đứng cạnh nhau
+  phongVom:       "assets/images/official/AF9561ED-F65A-4851-976B-2AE3D2B306D4_1_105_c.jpeg", // dọc   — phòng vòm cột, nắm tay
+  phongDenChum2:  "assets/images/official/BAD773EE-F059-4FE1-98B1-CA90AF2AB906_1_105_c.jpeg", // dọc   — phòng đèn chùm, đứng cạnh nhau
+  hoOmNhau:       "assets/images/official/C569BC98-F9A0-4B25-ABB3-B4A7539DF420_1_105_c.jpeg", // dọc   — hồ núi, ôm nhau trên tảng đá
+  studioHon:      "assets/images/official/CCF586FD-00C2-475C-94ED-92438922EC90_1_105_c.jpeg", // dọc   — studio trắng, hôn trán
+  phongHon:       "assets/images/official/CED1660A-BCA1-4A61-A77D-95108C44E44C_1_105_c.jpeg", // dọc   — phòng đèn chùm, hôn nhau
+  studioHoaGiay2: "assets/images/official/CFD98BFB-64E5-4464-8A84-911FBCF64424_1_105_c.jpeg", // dọc   — studio trắng, hoa giấy
+  bienVoanBay:    "assets/images/official/DEDE4909-CB95-4298-9A97-D537003CD09C_1_105_c.jpeg", // dọc   — biển, bế nhau, voan bay, nhiều trời
+  bienHoangHon:   "assets/images/official/EA898F53-68CD-48BA-A3C4-6EA6D1896CF0_1_105_c.jpeg", // ngang — biển hoàng hôn, ngước nhìn trời
+  bienGioHoa2:    "assets/images/official/EAD3E848-0E77-48A4-B7F3-070651F967A4_1_105_c.jpeg", // dọc   — biển, giơ hoa
+  studioNgoi:     "assets/images/official/ED112D0A-B51D-4D8A-8670-44399BA181EA_1_105_c.jpeg", // dọc   — studio trắng, chú rể đứng sau cô dâu ngồi
+  bienDatTay:     "assets/images/official/ED43C63E-1150-4334-B3E3-F3EF7FFA803F_1_105_c.jpeg", // ngang — biển, dắt tay, cả hai cười
 };
 
 window.WEDDING = {
@@ -79,13 +93,13 @@ window.WEDDING = {
   // Ngày âm lịch (lunar) bên dưới là ví dụ — hãy đối chiếu lại với lịch âm trước khi gửi thiệp.
 
   // Ảnh bìa: máy tính dùng ảnh ngang, điện thoại dùng ảnh dọc. Để "" → trang bìa dạng chữ trên nền giấy.
-  coverPhoto: { src: IMG.hoToanCanh, mobile: IMG.bienHoangHon, pos: "32% 60%" },
+  coverPhoto: { src: IMG.hoTroiXanh, mobile: IMG.bienVoanBay, pos: "40% 70%" },
 
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
-    opening: IMG.bienDiDao,                                          // màn mở thiệp (làm mờ)
-    quote: { src: IMG.hoVoanBay, mobile: IMG.hoDung, pos: "50% 55%" }, // dải trích dẫn
-    footer: { src: IMG.hoOmNhau, pos: "50% 55%" },                   // chân trang (phủ đỏ sẫm)
+    opening: IMG.bienDatTay,                                          // màn mở thiệp (làm mờ)
+    quote: { src: IMG.hoMayDen, mobile: IMG.hoVoanBay, pos: "50% 50%" }, // dải trích dẫn
+    footer: { src: IMG.coDiDao, pos: "50% 55%" },                   // chân trang (phủ đỏ sẫm)
   },
 
   quote: "Yêu nhau không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.",
@@ -140,8 +154,9 @@ window.WEDDING = {
   // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
   // Ảnh dọc, ảnh ngang đều được. Để trống [] → ẩn cả phần Album.
   gallery: [
-    IMG.bienCuoi, IMG.hoDung, IMG.bienNamTay, IMG.hoVoanBay, IMG.bienHonTay, IMG.coNamTay,
-    IMG.bienNgamSong, IMG.trongNha, IMG.hoToanCanh, IMG.bienHoangHon, IMG.hoOmNhau, IMG.troiXanh, IMG.bienDiDao,
+    IMG.bienDatTay, IMG.studioHoaGiay, IMG.hoTroiXanh, IMG.phongDenChum, IMG.bienBeNhau, IMG.coDatTay,
+    IMG.studioHon, IMG.bienGioHoa, IMG.phongVom, IMG.hoMayDen, IMG.bienVoanBay, IMG.studioNgoi,
+    IMG.coDiDao, IMG.phongHon, IMG.bienNgamSong, IMG.hoOmNhau, IMG.studioDung, IMG.bienHoangHon,
   ],
 
   rsvp: {
@@ -166,8 +181,8 @@ window.WEDDING = {
   // (giọng tiếng Việt có sẵn trên máy khách; máy không có thì chỉ hiện chữ).
   greeting: {
     enabled: true,
-    photo: IMG.bienHonTay,
-    pos: "50% 30%",   // điểm lấy nét khi ảnh bị cắt
+    photo: IMG.studioHoaGiay,
+    pos: "50% 22%",   // điểm lấy nét khi ảnh bị cắt
     voice: true,      // false = chỉ hiện chữ, không đọc
     rate: 0.92,       // tốc độ đọc giọng máy (1 = bình thường)
     // Giọng AI (Microsoft) đọc lời mời CÓ TÊN KHÁCH lấy từ ?to= trên link (không có → "Quý khách").

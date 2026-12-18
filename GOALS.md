@@ -18,13 +18,45 @@ Mỗi goal là một section, làm **lần lượt** (hoặc tối đa 2–3 cá
 - **Ảnh: chỉ dùng ảnh chính thức trong `assets/images/official/`**, gọi qua tên ngắn trong bảng `IMG`
   đầu `js/config.js` (vd. `IMG.bienHoangHon`). Không dùng lại ảnh cũ ở `assets/images/*.jpg`.
 
-## Ảnh chính thức (`assets/images/official/`, 13 ảnh)
+## Ảnh chính thức (`assets/images/official/`, 27 ảnh)
 
 Ảnh cỡ 1086×724 (ngang) / 724×1086 (dọc), hơi nhỏ cho màn hình máy tính lớn: nên xuất lại bản
-cạnh dài ~2000px cùng tên file nếu có. Bảng dưới là tên ngắn trong `IMG` và chỗ dùng gợi ý.
+cạnh dài ~2000px cùng tên file nếu có. Bảng dưới là tên ngắn trong `IMG` và chỗ đang dùng.
 
 | Tên trong `IMG` | File | Hướng | Nội dung | Dùng cho |
 |---|---|---|---|---|
+| `coXa` | 03FF819A | dọc | đồng cỏ, hai người nhỏ giữa khung | — |
+| `studioHoaGiay` | 0A86CCFF | dọc | studio trắng, hoa giấy rơi | **màn chào (ảnh động)**, album |
+| `bienGioHoa` | 11798D63 | dọc | biển hoàng hôn, cô dâu giơ hoa | album |
+| `coDau` | 2260ED9C | dọc | chân dung cô dâu (studio trắng) | **chân dung cô dâu (goal 4)** |
+| `phongDenChum` | 27DF8FDE | dọc | phòng đèn chùm, nắng hồng | album |
+| `hoMayDen` | 36148EE2 | ngang | hồ núi, trời mây, đứng ôm | **nền trích dẫn (máy tính)**, album |
+| `studioDung` | 3BD1AFF8 | dọc | studio trắng, đứng cạnh nhau | chân dung chú rể: cắt từ ảnh đôi (goal 4), album |
+| `bienNgamSong` | 5AE5212C | ngang | biển hoàng hôn, nhìn hai phía | album |
+| `hoTroiXanh` | 5ECC6362 | ngang | hồ núi, nửa trên là trời xanh mây | **bìa (máy tính)**, album |
+| `bienDiDao` | 6914EB66 | ngang | biển, dắt tay đi dạo | — |
+| `phongHong` | 6D92E1F0 | dọc | phòng hồng, chú rể vest trắng bên trái | chân dung chú rể: cắt từ ảnh đôi (goal 4) |
+| `bienBeNhau` | 6E78FB57 | dọc | biển, bế nhau cận cảnh | album |
+| `coDatTay` | 736D934D | ngang | đồng cỏ, dắt tay | album |
+| `hoVoanBay` | 96CAE559 | dọc | hồ núi, voan bay, nhiều trời | **nền trích dẫn (điện thoại)** |
+| `coDiDao` | 990E93C3 | ngang | đồng cỏ, đi dạo, rừng phía sau | **nền chân trang**, album |
+| `studioDung2` | A6DD74CC | dọc | studio trắng, đứng cạnh nhau | — |
+| `phongVom` | AF9561ED | dọc | phòng vòm cột, nắm tay | album |
+| `phongDenChum2` | BAD773EE | dọc | phòng đèn chùm, đứng cạnh nhau | — |
+| `hoOmNhau` | C569BC98 | dọc | hồ núi, ôm nhau trên tảng đá | album |
+| `studioHon` | CCF586FD | dọc | studio trắng, hôn trán | album |
+| `phongHon` | CED1660A | dọc | phòng đèn chùm, hôn nhau | album |
+| `studioHoaGiay2` | CFD98BFB | dọc | studio trắng, hoa giấy | — |
+| `bienVoanBay` | DEDE4909 | dọc | biển, bế nhau, voan bay, nhiều trời | **bìa (điện thoại)**, album |
+| `bienHoangHon` | EA898F53 | ngang | biển hoàng hôn, ngước nhìn trời | album |
+| `bienGioHoa2` | EAD3E848 | dọc | biển, giơ hoa | — |
+| `studioNgoi` | ED112D0A | dọc | studio trắng, chú rể đứng sau cô dâu ngồi | album |
+| `bienDatTay` | ED43C63E | ngang | biển, dắt tay, cả hai cười | **nền mở thiệp**, album |
+
+Có chân dung riêng **cô dâu** (`coDau`); **chú rể chưa có ảnh riêng**: cắt từ ảnh đôi (vd. `phongHong`,
+`studioDung`) bằng `pos` + phóng to, hoặc xin thêm ảnh riêng.
+
+---|---|---|---|---|
 | `bienNamTay` | 1827E72A | dọc | biển, dắt tay, trời mây hồng | album |
 | `hoToanCanh` | 3EB3B220 | ngang | hồ núi toàn cảnh, đứng trên tảng đá, nhiều trời | **bìa (máy tính)** |
 | `bienDiDao` | 4280ACE1 | ngang | biển, dắt tay đi dạo | **nền mở thiệp**, album |
