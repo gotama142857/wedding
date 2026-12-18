@@ -114,13 +114,13 @@ bằng `pos`, hoặc xin thêm ảnh riêng.
 ## 3. Thiệp mời
 `section.invite#invite` · ~dòng 89
 
-- [ ] Trông như tấm thiệp in thật, viền hoa văn truyền thống
-- [ ] Hai cột bố mẹ nhà trai / nhà gái (`families` trong config)
-- [ ] Tên khách nổi bật, ngày dương + âm lịch
-- [ ] Chữ hiện như mực thấm khi cuộn tới
+- [x] Trông như tấm thiệp in thật, viền hoa văn truyền thống
+- [x] Hai cột bố mẹ nhà trai / nhà gái (`families` trong config)
+- [x] Tên khách nổi bật, ngày dương + âm lịch
+- [x] Chữ hiện như mực thấm khi cuộn tới
 
 **Xong khi:** đúng nội dung theo `?nha=`, có ảnh trước/sau.
-**Trạng thái:** chưa làm
+**Trạng thái:** xong 18/12/2026
 
 ## 4. Cô dâu & chú rể
 `section#couple` · ~dòng 111

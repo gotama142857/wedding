@@ -100,21 +100,22 @@
     <!-- ============ THIỆP MỜI ============ -->
     <section class="invite" id="invite">
       <div class="invite__card" data-reveal="rise">
-        <div class="invite__seal">囍</div>
+        <i class="invite__corner invite__corner--tl" aria-hidden="true"></i>
+        <i class="invite__corner invite__corner--tr" aria-hidden="true"></i>
+        <i class="invite__corner invite__corner--bl" aria-hidden="true"></i>
+        <i class="invite__corner invite__corner--br" aria-hidden="true"></i>
+        <div class="invite__seal ink" style="--d:0" aria-hidden="true">囍</div>
+
         <div class="families" id="families"></div>
 
+        <div class="invite__rule ink" style="--d:3" aria-hidden="true"><span>囍</span></div>
+
         <div class="invite__body">
-          <p class="eyebrow">Trân trọng kính mời</p>
-          <p class="invite__guest" data-guest>Quý khách</p>
-          <p class="invite__text" data-bind="inviteText"></p>
-
-          <p class="invite__couple">
-            <span data-bind="firstFull"></span>
-            <span class="invite__amp">&amp;</span>
-            <span data-bind="secondFull"></span>
-          </p>
-
-          <div class="invite__when" id="inviteWhen"></div>
+          <p class="eyebrow ink" style="--d:4">Trân trọng kính mời</p>
+          <p class="invite__guest ink" style="--d:5" data-guest>Quý khách</p>
+          <p class="invite__text ink" style="--d:6" data-bind="inviteText"></p>
+          <div class="invite__couple ink" style="--d:7" id="inviteCouple"></div>
+          <div class="invite__when ink" style="--d:8" id="inviteWhen"></div>
         </div>
       </div>
     </section>

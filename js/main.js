@@ -118,13 +118,13 @@
     else el.remove();
   });
 
-  // Hai gia đình (nhà mời đứng trước)
+  // Hai gia đình (nhà mời đứng trước), hai cột như thiệp in
   const famOrder = side === "gai" ? ["gai", "trai"] : ["trai", "gai"];
   $("#families").innerHTML = famOrder
     .filter((k) => W.families?.[k])
-    .map((k) => {
+    .map((k, i) => {
       const f = W.families[k];
-      return `<div class="family">
+      return `<div class="family ink" style="--d:${i + 1}">
         <p class="eyebrow">${esc(f.label)}</p>
         <p class="family__parents">${esc(f.father)}<br />${esc(f.mother)}</p>
         <p class="family__address">${esc(f.address)}</p>
@@ -132,14 +132,31 @@
     })
     .join(`<div class="families__sep" aria-hidden="true"></div>`);
 
-  // Thời gian – địa điểm trên thiệp mời
+  // Cô dâu chú rể trên thiệp mời: vai trò, thứ bậc con trong nhà, họ tên
+  $("#inviteCouple").innerHTML = (side === "gai" ? ["bride", "groom"] : ["groom", "bride"])
+    .map((key) => {
+      const p = W[key];
+      return `<div class="ip">
+        <span class="ip__role">${key === "groom" ? "Chú rể" : "Cô dâu"}${p.rank ? ` · ${esc(p.rank)}` : ""}</span>
+        <span class="ip__name">${esc(p.fullName)}</span>
+      </div>`;
+    })
+    .join(`<span class="invite__amp" aria-hidden="true">&amp;</span>`);
+
+  // Thời gian – địa điểm: ngày chia ba ô (thứ | ngày | tháng năm) như thiệp in
+  const whenDate = (iso) => {
+    const d = D(iso);
+    return `<div class="w-date" aria-label="${esc(dateWords(iso))}">
+      <span>${esc(d.weekday)}</span><strong>${d.day}</strong><span>Tháng ${d.month} · ${d.year}</span>
+    </div>`;
+  };
   $("#inviteWhen").innerHTML = mainEvent
     ? `<span class="w-time">Vào lúc ${D(mainEvent.start).time}</span>
-       <span class="w-date">${esc(dateWords(mainEvent.start))}</span>
+       ${whenDate(mainEvent.start)}
        ${mainEvent.lunar ? `<span class="w-lunar">( ${esc(mainEvent.lunar)} )</span>` : ""}
        <span class="w-venue">Tại ${esc(mainEvent.venue)}</span>
        <span class="w-addr">${esc(mainEvent.address)}</span>`
-    : `<span class="w-date">${esc(dateWords(W.weddingDate))}</span>
+    : `${whenDate(W.weddingDate)}
        ${W.weddingLunar ? `<span class="w-lunar">( ${esc(W.weddingLunar)} )</span>` : ""}
        <span class="w-addr">Chi tiết các nghi lễ ở phần Lịch trình bên dưới</span>`;
 
