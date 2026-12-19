@@ -242,7 +242,8 @@
   })();
 
   // ============================================================
-  //  Album: cổng cưới, ảnh dọc chiếu trong lòng cổng, chuyển ảnh xoay xoắn ốc
+  //  Album: tất cả ảnh trên một dải. Cuộn dọc → dải ảnh được "ghim" lại
+  //  và trôi ngang, ảnh có chiều sâu (parallax) và rõ dần khi vào giữa.
   // ============================================================
   const rawGallery = W.gallery || [];
   // Nhận cả kiểu cũ (theo concept) lẫn mảng ảnh phẳng
@@ -256,129 +257,104 @@
   const lbList = albumPhotos;
   const lbConcept = "Album ảnh cưới";
   let lbIndex = 0;
-  let galleryResume = () => {}; // cổng album tự chuyển ảnh lại sau khi đóng ảnh lớn
 
   if (!albumPhotos.length) $("#gallery").remove();
   else {
-    const gate = $("#album");
-    const stage = $(".gate__photo", gate);
-    const countEl = $(".gate__count b", gate);
+    const hs = $("#album");
+    const pin = $(".hs__pin", hs);
+    const track = $(".hs__track", hs);
     const n = albumPhotos.length;
-    $(".gate__total", gate).textContent = pad(n);
-    if (n < 2) $(".gate__bar", gate).hidden = true;
+    // Nhịp cao thấp để dải ảnh trông như một bức tường ảnh, không đều tăm tắp
+    const RHYTHM = [["tall", 0], ["mid", 1], ["short", -1], ["mid", 0], ["tall", -1], ["short", 1]];
 
-    // Hoa hồng kết đều dọc vòm (tâm vòm 200,190; giữa thân vòm bán kính 137), chừa chỗ huy hiệu 囍 trên đỉnh,
-    // rồi rủ xuống hai cột một đoạn
-    const rose = (x, y, sz, red, rot = 0) =>
-      `<use href="#${red ? "gtRoseRd" : "gtRoseW"}" x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})" />`;
-    const leaf = (x, y, deg) =>
-      `<use href="#gtLeaf" x="-9" y="-4" width="18" height="8" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(0)})" />`;
-    const baby = (x, y, deg) =>
-      `<use href="#gtBaby" x="-6" y="-6" width="12" height="12" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg.toFixed(0)})" />`;
-    const at = (r, d) => [200 + r * Math.cos((d * Math.PI) / 180), 190 - r * Math.sin((d * Math.PI) / 180)];
-    let leaves = "", roses = "";
-    for (let d = 180, k = 0; d >= 0; d -= 11, k++) {
-      if (Math.abs(d - 90) < 19) continue;
-      const out = 90 - d; // hướng chĩa ra ngoài vòm
-      const [lx, ly] = at(153, d - 5.5), [bx, by] = at(156, d + 5.5), [ix, iy] = at(124, d - 5.5);
-      leaves += leaf(lx, ly, out + 90) + leaf(ix, iy, out - 90) + baby(bx, by, out);
-      const [x, y] = at(137, d);
-      const red = k % 3 === 1;
-      roses += rose(x, y, red ? 19 : k % 2 ? 22 : 26, red, k * 41);
+    track.insertAdjacentHTML(
+      "beforeend",
+      albumPhotos
+        .map((ph, k) => {
+          const [size, shift] = RHYTHM[k % RHYTHM.length];
+          return `<figure class="hs__item hs__item--${size}" data-k="${k}" style="--shift:${shift}">
+            <button class="hs__frame" type="button" aria-label="Xem ảnh ${k + 1} / ${n}">
+              <img src="${esc(ph.src)}" alt="Ảnh cưới ${k + 1}" loading="${k < 3 ? "eager" : "lazy"}" decoding="async" draggable="false"
+                   ${ph.pos ? `style="object-position:${esc(ph.pos)}"` : ""} />
+            </button>
+            <figcaption>${pad(k + 1)}</figcaption>
+          </figure>`;
+        })
+        .join("") +
+        `<div class="hs__end" aria-hidden="true"><span>${pad(n)}</span><em>khoảnh khắc</em></div>`
+    );
+    $(".hs__total", hs).textContent = pad(n);
+    const items = $$(".hs__item", track);
+    const imgs = items.map((f) => $("img", f));
+    const countEl = $(".hs__count b", hs);
+    const fill = $(".hs__progress i", hs);
+
+    // Không đủ ảnh để cuộn, hoặc khách tắt hiệu ứng chuyển động → dải cuộn ngang bình thường
+    let pinned = false, dist = 0, start = 0, cur = 0, target = 0, raf = 0, shown = -1;
+    const pos = () => (pinned ? cur : track.scrollLeft);
+
+    function measure() {
+      hs.classList.add("is-pinned"); // đo theo bố cục khi ghim
+      dist = Math.max(0, track.scrollWidth - pin.clientWidth);
+      pinned = !reduceMotion && dist > 40;
+      hs.classList.toggle("is-pinned", pinned);
+      if (!pinned) track.style.transform = "";
+      hs.style.height = pinned ? `${dist + pin.offsetHeight}px` : "";
+      start = hs.getBoundingClientRect().top + scrollY;
+      onScroll();
+      cur = target;
+      render();
     }
-    // Hoa rủ xuống hai cột, nhỏ dần
-    [206, 232, 256, 278, 298].forEach((y, k) => {
-      const sz = 24 - k * 3, red = k % 2 === 1;
-      leaves += leaf(49, y + 6, 200 - k * 8) + leaf(351, y + 6, -20 + k * 8);
-      if (k < 4) leaves += baby(77, y + 10, 30) + baby(323, y + 10, -30);
-      roses += rose(63, y, sz, red, k * 50) + rose(337, y, sz, red, k * 70 + 20);
-    });
-    $(".gate__roses", gate).innerHTML = leaves + roses;
-
-    // Đường xoắn ốc mờ phía sau ảnh, hiện ra trong lúc chuyển ảnh
-    const sw = [];
-    for (let t = 0; t <= 1.0001; t += 0.01) {
-      const th = t * Math.PI * 7, r = 94 * t;
-      sw.push(`${(r * Math.cos(th)).toFixed(1)} ${(r * Math.sin(th)).toFixed(1)}`);
+    function onScroll() {
+      if (!pinned) return;
+      const p = Math.min(1, Math.max(0, (scrollY - start) / dist));
+      target = p * dist;
+      if (!raf) raf = requestAnimationFrame(loop);
     }
-    $(".gate__swirl path", gate).setAttribute("d", "M" + sw.join(" L"));
-
-    const makeImg = (k) => {
-      const img = document.createElement("img");
-      const ph = albumPhotos[k];
-      img.src = ph.src;
-      img.alt = `Ảnh cưới ${k + 1} / ${n}`;
-      img.decoding = "async";
-      img.draggable = false;
-      if (ph.pos) img.style.objectPosition = ph.pos;
-      return img;
-    };
-    const preload = (k) => { new Image().src = albumPhotos[k].src; };
-
-    let idx = 0, busy = false, timer = 0, inView = false;
-    let cur = makeImg(0);
-    cur.className = "is-on";
-    stage.appendChild(cur);
-    if (n > 1) preload(1);
-
-    // Ảnh cũ xoáy vào giữa rồi biến mất, ảnh mới xoáy từ giữa nở ra (dir = -1: xoáy ngược chiều)
-    const SWIRL = reduceMotion ? 700 : 1750;
-    function go(dir) {
-      if (busy || n < 2) return;
-      busy = true;
-      clearTimeout(timer);
-      const k = (idx + dir + n) % n;
-      const next = makeImg(k);
-      let started = false;
-      const run = () => {
-        if (started) return;
-        started = true;
-        const prev = cur;
-        stage.insertBefore(next, prev);
-        prev.className = "is-out" + (dir < 0 ? " is-rev" : "");
-        next.className = "is-in" + (dir < 0 ? " is-rev" : "");
-        gate.classList.toggle("is-rev", dir < 0);
-        gate.classList.add("is-swirling");
-        idx = k;
-        countEl.textContent = pad(k + 1);
-        setTimeout(() => {
-          prev.parentNode && prev.parentNode.removeChild(prev);
-          next.className = "is-on";
-          cur = next;
-          busy = false;
-          gate.classList.remove("is-swirling");
-          preload((k + dir + n) % n);
-          schedule();
-        }, SWIRL);
-      };
-      if (next.complete) run();
-      else { next.onload = next.onerror = run; setTimeout(run, 2500); }
+    // Trôi mượt: vị trí hiện tại đuổi dần theo vị trí cuộn
+    function loop() {
+      raf = 0;
+      cur += (target - cur) * 0.12;
+      if (Math.abs(target - cur) < 0.3) cur = target;
+      render();
+      if (cur !== target) raf = requestAnimationFrame(loop);
     }
-    // Tự chuyển ảnh khi khách đang xem tới cổng
-    function schedule(wait = 4200) {
-      clearTimeout(timer);
-      if (n < 2 || !inView || document.hidden || lb.classList.contains("is-open")) return;
-      timer = setTimeout(() => go(1), wait);
+    function render() {
+      const x = pos();
+      if (pinned) track.style.transform = `translate3d(${-x}px,0,0)`;
+      const vw = pin.clientWidth;
+      let best = 0, bestD = Infinity;
+      items.forEach((f, k) => {
+        // Vị trí ảnh so với giữa màn hình: âm = bên trái, 0 = giữa, dương = bên phải
+        const d = Math.max(-1.4, Math.min(1.4, (f.offsetLeft - x + f.offsetWidth / 2 - vw / 2) / vw));
+        const a = Math.abs(d);
+        if (a < bestD) { bestD = a; best = k; }
+        if (reduceMotion) return;
+        imgs[k].style.transform = `translate3d(${(-d * 9).toFixed(2)}%,0,0) scale(1.18)`;
+        f.style.setProperty("--focus", Math.max(0, 1 - a * 1.25).toFixed(3));
+      });
+      if (best !== shown) { shown = best; countEl.textContent = pad(best + 1); }
+      fill.style.transform = `scaleX(${dist ? Math.min(1, x / dist) : 1})`;
     }
-    new IntersectionObserver((en) => { inView = en[0].isIntersecting; if (inView) schedule(2600); else clearTimeout(timer); }, { threshold: 0.45 })
-      .observe(gate);
-    document.addEventListener("visibilitychange", () => schedule());
-    galleryResume = () => schedule();
 
-    $$(".gate__nav", gate).forEach((b) => b.addEventListener("click", () => go(Number(b.dataset.go))));
-    // Vuốt trái/phải trên cổng để chuyển ảnh, chạm để xem ảnh lớn
-    let sx = null, swiped = false;
-    stage.addEventListener("touchstart", (ev) => { sx = ev.touches[0].clientX; swiped = false; }, { passive: true });
-    stage.addEventListener("touchend", (ev) => {
-      if (sx === null) return;
-      const dx = ev.changedTouches[0].clientX - sx;
-      sx = null;
-      if (Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
-    });
-    stage.addEventListener("click", () => {
-      if (swiped) { swiped = false; return; }
-      clearTimeout(timer);
-      openLb(idx);
+    addEventListener("scroll", onScroll, { passive: true });
+    track.addEventListener("scroll", () => !pinned && render(), { passive: true });
+    addEventListener("resize", measure);
+    imgs.forEach((img) => !img.complete && img.addEventListener("load", measure, { once: true }));
+    // Ảnh bìa, font… nạp xong làm vị trí phần album dịch đi → đo lại
+    addEventListener("load", measure);
+    if (window.ResizeObserver) {
+      let lastH = 0;
+      new ResizeObserver(() => {
+        const h = document.body.scrollHeight;
+        if (Math.abs(h - lastH) > 2) { lastH = h; measure(); }
+      }).observe(document.body);
+    }
+    measure();
+
+    track.addEventListener("click", (ev) => {
+      const f = ev.target.closest("[data-k]");
+      if (f) openLb(Number(f.dataset.k));
     });
   }
 
@@ -406,7 +382,6 @@
     if (!lb.classList.contains("is-open")) return;
     lb.classList.remove("is-open");
     document.body.classList.remove("is-locked");
-    galleryResume();
   };
   lb.addEventListener("click", (ev) => {
     const act = ev.target.closest("[data-lb]")?.dataset.lb;
