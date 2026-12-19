@@ -61,11 +61,6 @@
     dateDots: dateDots(mainDate),
     lunar: esc(mainLunar ? `( ${mainLunar} )` : ""),
     inviteText: fam ? `tới dự ${esc(fam.ceremony)} của con chúng tôi` : "tới dự lễ thành hôn của chúng tôi",
-    // Câu trích dẫn: ngắt dòng sau dấu phẩy để chia thành các vế cân đối
-    quote: String(W.quote || "")
-      .split(/(?<=,)\s+/)
-      .map((l) => `<span class="photo-band__line">${esc(l)}</span>`)
-      .join(" "),
     rsvpDeadline: esc(W.rsvp.deadline),
     // Chữ chạy vòng quanh con dấu ngày cưới ở trang bìa
     stampText: esc(`${md.weekday} • ${md.day} . ${md.month} . ${md.year} • Save the date •`.toLocaleUpperCase("vi")),
@@ -781,44 +776,6 @@
     }, enterAt);
     setTimeout(() => opening.classList.add("is-gone"), enterAt + (reduceMotion ? 0 : 1000));
   });
-
-  // ============================================================
-  //  Dải trích dẫn: ghim lại khi cuộn tới, chữ 囍 tự vẽ nét,
-  //  câu trích dẫn sáng dần từng từ theo nhịp cuộn, cuối cùng hiện chữ ký
-  // ============================================================
-  (function initQuote() {
-    const band = $("#quoteBand");
-    if (!band) return;
-    const han = $(".qb__han text", band);
-    // Tách câu thành từng từ (giữ nguyên cách ngắt dòng theo vế)
-    let n = 0;
-    $$(".photo-band__line", band).forEach((line) => {
-      line.innerHTML = line.textContent.trim().split(/\s+/)
-        .map((w) => `<span class="qw" style="--i:${n++}">${esc(w)}</span>`).join(" ");
-    });
-    const words = $$(".qw", band);
-    if (reduceMotion || !words.length) { band.classList.add("is-static"); return; }
-    band.classList.add("is-pinned");
-
-    const len = 600; // độ dài nét chữ 囍 (khớp stroke-dasharray trong CSS)
-    let raf = 0;
-    function update() {
-      raf = 0;
-      const r = band.getBoundingClientRect();
-      const span = band.offsetHeight - innerHeight;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
-      band.style.setProperty("--qp", p.toFixed(4));
-      // 0 → 0,18: vẽ chữ 囍 · 0,12 → 0,78: từng từ sáng lên · sau 0,8: chữ ký
-      han.style.strokeDashoffset = (len * (1 - Math.min(1, p / 0.18))).toFixed(1);
-      band.classList.toggle("is-drawn", p > 0.16);
-      words.forEach((w, i) => w.classList.toggle("is-lit", p > 0.12 + (0.66 * i) / words.length));
-      band.classList.toggle("is-signed", p > 0.8);
-    }
-    const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    update();
-  })();
 
   // ============================================================
   //  Hiện dần khi cuộn

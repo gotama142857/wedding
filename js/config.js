@@ -107,11 +107,8 @@ window.WEDDING = {
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
     opening: IMG.bienDiDao,                                          // màn mở thiệp (làm mờ)
-    quote: { src: IMG.hoMayOm, mobile: IMG.hoVoanBay, pos: "50% 50%" }, // dải trích dẫn
     footer: { src: IMG.hoTroiXanh, pos: "50% 60%" },                   // chân trang (phủ đỏ sẫm)
   },
-
-  quote: "Yêu nhau không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.",
 
   // host: "trai" | "gai" | "chung" (sự kiện chung hiện cho khách của cả hai nhà)
   // main: true → sự kiện chính của nhà đó (dùng cho ngày trên thiệp)

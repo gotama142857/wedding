@@ -34,7 +34,7 @@ Sự kiện có `main: true` là ngày chính của nhà đó, được dùng ch
 
 **Ảnh.** Chép ảnh vào `assets/images/`, đặt tên ngắn cho từng ảnh trong bảng `IMG` ở đầu `js/config.js`, rồi dùng lại ở các chỗ:
 - `coverPhoto`: ảnh trang bìa. `src` là ảnh ngang cho máy tính, `mobile` là ảnh dọc cho điện thoại. Chữ đặt ở vùng trời phía trên ảnh.
-- `backgrounds`: ảnh nền cho màn mở thiệp (làm mờ), dải trích dẫn, phần đếm ngược (phủ đỏ) và chân trang (phủ đỏ sẫm). Để `""` thì dùng nền màu.
+- `backgrounds`: ảnh nền cho màn mở thiệp (làm mờ) và chân trang (phủ đỏ sẫm). Để `""` thì dùng nền màu.
 - `gallery`: album theo **concept** (ví dụ 2 studio + 2 ngoại cảnh), hiển thị dạng slider trượt ngang. Concept chưa có ảnh sẽ tự ẩn.
 - Ảnh bị cắt lệch thì thêm `pos`, ví dụ `{ src: IMG.x, pos: "50% 30%" }` để chọn điểm lấy nét.
 - Nên nén ảnh trước khi đưa lên: khoảng 300–600 KB mỗi ảnh, cạnh dài khoảng 2000px.
