@@ -24,6 +24,86 @@
     b.fill(128, 44);
     return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
   })();
+  // iPhone/iPad (kể cả iPad báo là Mac): giọng máy ở đây bị tắt khi gạt im lặng mà vẫn báo là đang đọc
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const AC = window.AudioContext || window.webkitAudioContext;
+
+  // Phát giọng AI qua Web Audio (giống tiếng pháo hoa) thay vì thẻ <audio>:
+  // iPhone không cho hai thẻ <audio> (giọng đọc + nhạc nền) giành nhau nữa, và vẫn kêu khi để im lặng.
+  // Có cùng vài thuộc tính của thẻ <audio> mà phần dưới dùng: play, pause, currentTime, duration, muted, paused, ended.
+  function webAudioRec() {
+    const ls = {};
+    let ctx = null, gain = null, node = null, startAt = 0, pos = 0, tick = 0, readyCtx;
+    const ctxReady = new Promise((r) => (readyCtx = r));
+    const emit = (e) => (ls[e] || []).forEach((f) => f());
+    const r = {
+      buf: null, paused: true, ended: false, preload: "auto", src: "",
+      get muted() { return !!this._m; },
+      set muted(v) { this._m = !!v; if (gain) gain.gain.value = v ? 0 : 1; },
+      get duration() { return this.buf ? this.buf.duration : NaN; },
+      get currentTime() { return this.paused || !ctx ? pos : ctx.currentTime - startAt; },
+      set currentTime(v) { pos = v; },
+      ctxReady,
+      addEventListener(e, f) { (ls[e] = ls[e] || []).push(f); },
+      play() {
+        // Lần đầu (ngay trong lúc khách bấm): tạo và "mở khoá" bộ phát tiếng
+        if (!ctx) {
+          try {
+            ctx = new AC();
+            gain = ctx.createGain();
+            gain.gain.value = r._m ? 0 : 1;
+            gain.connect(ctx.destination);
+            const b = ctx.createBufferSource();
+            b.buffer = ctx.createBuffer(1, 1, 22050);
+            b.connect(ctx.destination);
+            b.start(0);
+            readyCtx(ctx);
+          } catch (e) { ctx = null; return Promise.reject(e); }
+        }
+        if (ctx.state === "suspended") ctx.resume();
+        if (!r.buf) return Promise.resolve(); // chưa có giọng: lần này chỉ để mở khoá
+        stop();
+        node = ctx.createBufferSource();
+        node.buffer = r.buf;
+        node.connect(gain);
+        const me = node;
+        node.onended = () => {
+          if (node !== me) return; // bị dừng tay
+          node = null; clearInterval(tick);
+          pos = r.buf.duration; r.paused = true; r.ended = true;
+          emit("ended");
+        };
+        startAt = ctx.currentTime - pos;
+        node.start(0, pos);
+        r.paused = false; r.ended = false;
+        clearInterval(tick);
+        tick = setInterval(() => emit("timeupdate"), 120);
+        // Chỉ báo "đang phát" khi bộ phát chạy thật (iPhone có thể vẫn đang khoá)
+        const ok = () => { if (!r.paused && ctx.state === "running") emit("playing"); };
+        if (ctx.state === "running") setTimeout(ok, 0);
+        else ctx.resume().then(ok, () => {});
+        return Promise.resolve();
+      },
+      pause() {
+        if (r.paused) return;
+        pos = r.currentTime;
+        stop();
+        r.paused = true;
+      },
+    };
+    function stop() {
+      clearInterval(tick);
+      const n = node; node = null;
+      if (n) { try { n.onended = null; n.stop(0); } catch (e) {} }
+    }
+    // Giải mã file mp3 (Safari cũ chỉ có kiểu gọi lại)
+    r.decode = (ab) => r.ctxReady.then((c) => new Promise((ok, bad) => {
+      const p = c.decodeAudioData(ab, ok, bad);
+      if (p && p.then) p.then(ok, bad);
+    }));
+    return r;
+  }
+
   const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
 
   // Chọn giọng tiếng Việt tốt nhất có trên máy
@@ -68,15 +148,19 @@
     // Tiếng lời mời: tiếng trong video (videoVoice) → file ghi âm → giọng AI có tên khách
     // (o.audioPromise, tạo trên máy chủ) → giọng máy. File/video phát được cả khi iPhone để im lặng.
     const named = !(vid && o.videoVoice) && !o.audio && o.audioPromise;
-    const rec = vid && o.videoVoice ? vid : o.audio ? new Audio(o.audio) : named ? new Audio(SILENT) : null;
+    const wa = named && AC ? webAudioRec() : null;
+    const rec = vid && o.videoVoice ? vid : o.audio ? new Audio(o.audio) : wa ? wa : named ? new Audio(SILENT) : null;
     if (rec && rec !== vid) rec.preload = "auto";
     if (vid && rec === vid) vid.muted = false;
     // recOk = rec đã có tiếng thật để phát (giọng AI chưa về thì rec chỉ là đoạn im lặng để mở khoá)
     let recOk = !!rec && !named;
     // Giọng AI về thì gắn vào rec (đã được mở khoá lúc khách bấm)
-    const namedReady = named
-      ? o.audioPromise.then((v) => { if (v && !recBegun) { rec.src = v.src; if (v.cues) o.cues = v.cues; recOk = true; } }, () => {})
-      : Promise.resolve();
+    const namedReady = !named ? Promise.resolve()
+      : wa
+        ? o.audioPromise
+          .then((v) => v && fetch(v.src).then((res) => res.arrayBuffer()).then(wa.decode).then((buf) => ({ buf, cues: v.cues })))
+          .then((v) => { if (v && v.buf && !recBegun) { wa.buf = v.buf; if (v.cues) o.cues = v.cues; recOk = true; } }, () => {})
+        : o.audioPromise.then((v) => { if (v && !recBegun) { rec.src = v.src; if (v.cues) o.cues = v.cues; recOk = true; } }, () => {});
     const wantVoice = recOk || named || (o.voice !== false && !!synth);
     let started = false, finished = false, heard = false, autoTimer, timers = [];
     if (!wantVoice) voiceBtn.hidden = true;
@@ -122,7 +206,8 @@
     // Đọc xong một lúc thì tự vào thiệp; nếu máy chặn giọng đọc thì chờ lâu hơn để khách kịp bấm nghe
     function later() {
       clearTimeout(autoTimer);
-      autoTimer = setTimeout(leave, el.classList.contains("needs-tap") ? 9000 : 3200);
+      // Đọc xong thì để khách ngắm thêm một lúc; máy không đọc được thì chờ lâu để khách kịp đọc chữ hoặc bấm nghe
+      autoTimer = setTimeout(leave, el.classList.contains("needs-tap") || !heard ? 15000 : 5000);
     }
 
     function leave() {
@@ -148,7 +233,8 @@
       speakAll(true, () => { speaking(-1); o.onSpeak && o.onSpeak(false); later(); });
       o.onSpeak && o.onSpeak(true);
     });
-    el.addEventListener("click", () => started && leave());
+    // Chạm vào ảnh để vào thiệp, nhưng chỉ khi lời mời đã đọc xong (tránh lỡ tay bỏ qua giọng đọc)
+    el.addEventListener("click", () => started && finished && leave());
 
     // fromTap = đang trong lúc khách bấm: phải gọi speak() ngay, không được chờ
     function playRec(onEnd) {
@@ -236,10 +322,16 @@
 
         const t0 = 1100; // đợi ảnh hiện rõ rồi mới đọc
         let voiced = false;
-        // Giọng AI chưa về thì chờ thêm tối đa 4 giây; không kịp hoặc lỗi → giọng máy đọc (vẫn có tên)
-        const wait = named && !recOk ? 4000 : 0;
+        // Giọng AI chưa về thì chờ thêm tối đa 9 giây; không kịp hoặc lỗi → giọng máy đọc (vẫn có tên).
+        // Riêng iPhone: giọng máy im lặng khi gạt im lặng mà vẫn chạy như đang đọc → mời khách bấm nút loa.
+        const wait = named && !recOk ? 9000 : 0;
         const go = () => {
           if (finished || el.classList.contains("is-leaving")) return;
+          if (iOS && named && !recOk) {
+            voiced = false;
+            el.classList.add("needs-tap");
+            return;
+          }
           voiced = wantVoice && speakAll(false);
           if (voiced) o.onSpeak && o.onSpeak(true);
           // Sau 2,5 giây vẫn chưa nghe tiếng → máy đã chặn đọc tự động: mời khách chạm nút loa
