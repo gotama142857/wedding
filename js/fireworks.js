@@ -34,7 +34,8 @@
         // iPhone: cho phép phát tiếng kể cả khi máy đang để rung (Safari 16.4+)
         if (navigator.audioSession) navigator.audioSession.type = "playback";
       } catch {}
-      try { ac = new AC(); } catch { return false; }
+      // Dùng chung một bộ phát tiếng với giọng đọc lời mời: iPhone tạo bộ thứ hai thì bộ đầu có thể bị câm
+      try { ac = window.__weddingAC || (window.__weddingAC = new AC()); } catch { return false; }
       const comp = ac.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 6;
       comp.connect(ac.destination);
@@ -70,6 +71,7 @@
       },
       launch(whistle) {
         if (!ac) return;
+        if (ac.state !== "running") ac.resume().catch(() => {});
         const t = ac.currentTime;
         const s = src();
         const bp = ac.createBiquadFilter();
