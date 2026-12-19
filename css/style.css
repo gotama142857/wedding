@@ -677,7 +677,6 @@ body.is-opened .split .ch {
 .person__name { margin: 0; display: grid; gap: 0.1rem; }
 .person__sign { font: 400 clamp(2rem, 6.4vw, 3.2rem)/1.15 var(--f-script); color: var(--red); }
 .person__full { font: 500 10.5px/1.4 var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink); }
-.person__rank { margin: 0.55rem auto 0; font: italic 400 clamp(0.9rem, 2.6vw, 1.02rem)/1.45 var(--f-display); color: var(--muted); max-width: 300px; }
 .person__bio { margin: 0.5rem auto 0; color: var(--muted); max-width: 300px; font-size: 13.5px; line-height: 1.6; }
 @media (max-width: 600px) {
   .portrait-wrap { margin-bottom: 1rem; }

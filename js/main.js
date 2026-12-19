@@ -164,7 +164,6 @@
     .map((key) => {
       const p = W[key];
       const role = key === "groom" ? "Chú rể" : "Cô dâu";
-      const f = W.families?.[key === "groom" ? "trai" : "gai"];
       const initial = [...((p.name || "").trim().split(/\s+/).pop() || " ")][0];
       // Ảnh: chuỗi hoặc { src, pos, zoom } — zoom phóng to quanh điểm pos để cắt riêng một người
       const ph = toPhoto(p.photo);
@@ -178,7 +177,6 @@
         <div class="portrait-wrap">${portrait}</div>
         <p class="eyebrow person__role">${role}${p.rank ? ` · ${esc(p.rank)}` : ""}</p>
         <h3 class="person__name"><span class="person__sign">${esc(p.name)}</span><span class="person__full">${esc(p.fullName)}</span></h3>
-        ${f ? `<p class="person__rank">Con ông ${esc(f.father.replace(/^Ông\s+/i, ""))} &amp; bà ${esc(f.mother.replace(/^Bà\s+/i, ""))}</p>` : ""}
         ${p.bio ? `<p class="person__bio">${esc(p.bio)}</p>` : ""}
       </article>`;
     })
