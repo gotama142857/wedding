@@ -158,10 +158,11 @@ window.WEDDING = {
   ],
 
   // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
-  // Hiện chỉ dùng 10 ảnh dọc. Để trống [] → ẩn cả phần Album.
+  // 12 ảnh theo assets/images/official/zalo (bản nén trong assets/images/zalo). Để trống [] → ẩn cả phần Album.
   gallery: [
-    IMG.studioDung2, IMG.bienBeNhau, IMG.phongDenChum, IMG.bienGioHoa, IMG.studioNgoi,
-    IMG.coHon, IMG.phongVomHon, IMG.bienCanMat, IMG.hoVoanBay, IMG.studioTungHoa,
+    IMG.bienGioHoa, IMG.hoMayDung, IMG.phongDenChum, IMG.studioVayTay, IMG.bienNgamSong,
+    IMG.coHon, IMG.phongDenChumDung, IMG.studioNgoi, IMG.bienVoanBay, IMG.coDiDao,
+    IMG.studioDung2, IMG.studioTungHoa,
   ],
 
   rsvp: {
