@@ -412,20 +412,41 @@
   if (W.gifts?.enabled) {
     // Số tài khoản hiển thị theo nhóm 4 số cho dễ đọc; khi sao chép vẫn là số liền
     const group4 = (n) => String(n).replace(/\s+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-    $("#giftList").innerHTML = W.gifts.accounts
-      .map(
-        (a, i) => `<div class="gift" style="--i:${i}">
-          <div class="gift__card">
-            <div class="gift__top"><span class="gift__bank">${esc(a.bank)}</span><span class="gift__chip" aria-hidden="true"></span></div>
-            ${a.number ? `<p class="gift__number">${esc(group4(a.number))}</p>` : ""}
+    const accounts = W.gifts.accounts || [];
+    // Tên file khi khách lưu ảnh QR: bỏ dấu cho dễ tìm trong máy
+    const fileName = (a) => "QR-" + String(a.owner || a.bank || "mung-cuoi")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+      .trim().replace(/\s+/g, "-") + ".png";
+    $("#giftList").innerHTML =
+      // Điện thoại: hai thẻ chung một chỗ, chọn Chú rể / Cô dâu để đổi (mã QR to, dễ quét)
+      (accounts.length > 1
+        ? `<div class="gift-tabs" role="tablist">${accounts
+            .map((a, i) => `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === 0}">${esc(a.role || a.owner)}</button>`)
+            .join("")}</div>`
+        : "") +
+      accounts
+        .map(
+          (a, i) => `<article class="gift${i === 0 ? " is-active" : ""}" style="--i:${i}">
+            <span class="gift__seal" aria-hidden="true">囍</span>
+            ${a.role ? `<p class="gift__role">${esc(a.role)}</p>` : ""}
             <p class="gift__owner">${esc(a.owner)}</p>
-          </div>
-          <div class="gift__pocket" aria-hidden="true"></div>
-          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)} của ${esc(a.owner)}" loading="lazy" />` : ""}
-          ${a.number ? `<button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>` : ""}
-        </div>`
-      )
-      .join("");
+            ${a.qr ? `<div class="gift__qrbox"><img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)} của ${esc(a.owner)}" loading="lazy" /></div>` : ""}
+            <p class="gift__bank">${esc(a.bank)}</p>
+            ${a.number ? `<p class="gift__number">${esc(group4(a.number))}</p>` : ""}
+            <div class="gift__actions">
+              ${a.number ? `<button type="button" class="gift__btn gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>` : ""}
+              ${a.qr ? `<a class="gift__btn" href="${esc(a.qr)}" download="${esc(fileName(a))}">Lưu mã QR</a>` : ""}
+            </div>
+          </article>`
+        )
+        .join("");
+    $("#giftList").addEventListener("click", (ev) => {
+      const tab = ev.target.closest("[data-tab]");
+      if (!tab) return;
+      const k = Number(tab.dataset.tab);
+      $$("[data-tab]", modal).forEach((b) => b.setAttribute("aria-selected", b === tab));
+      $$(".gift", modal).forEach((g, i) => g.classList.toggle("is-active", i === k));
+    });
     const toast = $("#giftToast");
     let toastTimer;
     $("#giftList").addEventListener("click", async (ev) => {
@@ -434,7 +455,7 @@
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
         btn.classList.add("is-copied");
-        btn.textContent = "Đã sao chép ✓";
+        btn.textContent = "Đã sao chép";
         toast.textContent = `Đã sao chép số tài khoản ${btn.dataset.bank}`;
         toast.classList.add("is-show");
         clearTimeout(toastTimer);
