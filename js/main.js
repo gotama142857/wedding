@@ -410,8 +410,8 @@
   if (W.gifts?.enabled) {
     // Số tài khoản hiển thị theo nhóm 4 số cho dễ đọc; khi sao chép vẫn là số liền
     const group4 = (n) => String(n).replace(/\s+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-    // Thiệp nhà gái: QR cô dâu đứng trước; nhà trai (hoặc không ghi nhà): QR chú rể trước
-    const firstOf = side === "gai" ? "bride" : "groom";
+    // QR cô dâu luôn đứng trước (tab đầu, mở sẵn), dù thiệp nhà trai hay nhà gái
+    const firstOf = "bride";
     const accounts = [...(W.gifts.accounts || [])].sort((a, b) => (b.person === firstOf) - (a.person === firstOf));
     // Tên file khi khách lưu ảnh QR: bỏ dấu cho dễ tìm trong máy
     const fileName = (a) => "QR-" + String(a.owner || a.bank || "mung-cuoi")

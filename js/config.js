@@ -176,8 +176,8 @@ window.WEDDING = {
   gifts: {
     enabled: true,
     accounts: [
-      // person: "groom" | "bride" (thiệp nhà gái hiện QR cô dâu trước, nhà trai hiện QR chú rể trước) · role: dòng nhỏ trên tên · number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét / lưu được mã QR)
-      { person: "groom", role: "Chú rể", owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-chong.png" },
+      // person: "groom" | "bride" (QR cô dâu luôn hiện trước) · role: dòng nhỏ trên tên · number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét / lưu được mã QR)
+      { person: "groom", role: "Chú rể", owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "0041000308269", qr: "assets/images/qr/qr-chong.png" },
       { person: "bride", role: "Cô dâu", owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "1021049282", qr: "assets/images/qr/qr-vo.png" },
     ],
   },
