@@ -53,18 +53,19 @@ Mở http://localhost:5500/?to=Anh%20Nam&nha=trai
 1. Vào https://sheets.new để tạo Sheet mới, đặt tên, ví dụ "Đám cưới — Khách mời".
 2. Menu **Tiện ích mở rộng → Apps Script**. Xoá code mẫu, dán toàn bộ nội dung file `google-apps-script.js`, rồi sửa `SITE_URL` và `COUPLE` ở đầu file. Bấm **Lưu**.
 3. Trên thanh công cụ, chọn hàm **`setup`** → **Chạy** → cấp quyền. Google sẽ cảnh báo "ứng dụng chưa xác minh"; bấm *Nâng cao → Đi tới …* vì đây là script của chính bạn.
-   Sheet sẽ có sẵn ba tab: **Khách mời**, **RSVP**, **Cài đặt**.
+   Sheet sẽ có các tab: **Khách nhà trai**, **Khách nhà gái**, **RSVP nhà trai**, **RSVP nhà gái**, **RSVP chưa rõ nhà**, **Cài đặt**.
+   Nếu Sheet đang có tab **Khách mời** / **RSVP** kiểu cũ, `setup` tự chép dữ liệu sang tab mới theo cột *Nhà* và giữ tab cũ với tên "(cũ) …".
 4. **Triển khai → Tùy chọn triển khai mới →** biểu tượng bánh răng → **Ứng dụng web**:
    - Thực thi với tư cách: **Tôi**
    - Người có quyền truy cập: **Bất kỳ ai**
 
    Copy URL dạng `https://script.google.com/macros/s/…/exec`.
 5. Dán URL đó vào `js/config.js` → `rsvp.endpoint`.
-6. Kiểm tra: mở URL `/exec` trên trình duyệt sẽ thấy "RSVP endpoint đang hoạt động ✓". Sau đó tự gửi thử form trên thiệp và xem tab RSVP có thêm dòng mới.
+6. Kiểm tra: mở URL `/exec` trên trình duyệt sẽ thấy "RSVP endpoint đang hoạt động ✓". Sau đó tự gửi thử form trên thiệp (link có `&nha=trai` hoặc `&nha=gai`) và xem tab RSVP của nhà đó có thêm dòng mới.
 
 > Nếu sau này sửa script, cần vào **Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới** thì thay đổi mới có hiệu lực. URL vẫn giữ nguyên.
 
-**Dùng hằng ngày:** trong tab **Khách mời**, gõ tên khách và chọn *Nhà trai/Nhà gái*. Cột **Link** và **Lời mời** tự sinh: copy ô *Lời mời* để gửi qua Zalo hoặc Messenger, rồi tick *Đã gửi*. Cột **Phản hồi** tự cập nhật khi khách xác nhận trên thiệp.
+**Dùng hằng ngày:** khách nhà trai gõ vào tab **Khách nhà trai**, khách nhà gái gõ vào tab **Khách nhà gái**. Cột **Link** và **Lời mời** tự sinh theo đúng nhà: copy ô *Lời mời* để gửi qua Zalo hoặc Messenger, rồi tick *Đã gửi*. Cột **Phản hồi** tự cập nhật khi khách xác nhận trên thiệp, và chỉ dò trong tab RSVP của nhà đó nên khách trùng tên ở hai nhà không bị lẫn.
 
 ## 4. Deploy lên Vercel
 

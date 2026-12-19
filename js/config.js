@@ -65,7 +65,7 @@ window.WEDDING = {
     rank: "Út nam",            // Trưởng nam / Thứ nam / Út nam… (để trống nếu không dùng)
     // Ảnh chân dung: "đường/dẫn.jpg" hoặc { src, pos, zoom }: pos = điểm lấy nét, zoom = phóng to quanh điểm đó
     // (dùng để cắt riêng một người từ ảnh chụp đôi).
-    photo: { src: IMG.studioNgoi, pos: "41% 6%", zoom: 2.4 }, // cắt chú rể từ ảnh đôi
+    photo: { src: IMG.studioNgoi, pos: "37.5% 3%", zoom: 2.8 }, // cắt chú rể từ ảnh đôi, mặt cùng tầm với ảnh cô dâu
     bio: "Kỹ sư phần mềm",
   },
 
@@ -73,7 +73,7 @@ window.WEDDING = {
     name: "Hồ Hiền",
     fullName: "Hồ Thị Hiền",
     rank: "Út nữ",
-    photo: { src: IMG.coDau, pos: "50% 30%", zoom: 2.4 },
+    photo: { src: IMG.coDau, pos: "50% 24%", zoom: 3.1 },
     bio: "Luật sư",
   },
 
@@ -175,9 +175,9 @@ window.WEDDING = {
   gifts: {
     enabled: true,
     accounts: [
-      // role: dòng nhỏ trên tên · number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét / lưu được mã QR)
-      { role: "Chú rể", owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-chong.png" },
-      { role: "Cô dâu", owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-vo.png" },
+      // person: "groom" | "bride" (thiệp nhà gái hiện QR cô dâu trước, nhà trai hiện QR chú rể trước) · role: dòng nhỏ trên tên · number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét / lưu được mã QR)
+      { person: "groom", role: "Chú rể", owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-chong.png" },
+      { person: "bride", role: "Cô dâu", owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-vo.png" },
     ],
   },
 
