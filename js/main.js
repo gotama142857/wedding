@@ -417,12 +417,12 @@
         (a, i) => `<div class="gift" style="--i:${i}">
           <div class="gift__card">
             <div class="gift__top"><span class="gift__bank">${esc(a.bank)}</span><span class="gift__chip" aria-hidden="true"></span></div>
-            <p class="gift__number">${esc(group4(a.number))}</p>
+            ${a.number ? `<p class="gift__number">${esc(group4(a.number))}</p>` : ""}
             <p class="gift__owner">${esc(a.owner)}</p>
           </div>
           <div class="gift__pocket" aria-hidden="true"></div>
-          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)}" loading="lazy" />` : ""}
-          <button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>
+          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)} của ${esc(a.owner)}" loading="lazy" />` : ""}
+          ${a.number ? `<button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>` : ""}
         </div>`
       )
       .join("");
