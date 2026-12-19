@@ -171,14 +171,12 @@
         ? [ph.pos && `object-position:${esc(ph.pos)};transform-origin:${esc(ph.pos)}`, ph.zoom && `--zoom:${Number(ph.zoom) || 1}`].filter(Boolean).join(";")
         : "";
       const portrait = ph
-        ? `<div class="portrait"><img src="${esc(ph.src)}" alt="${esc(p.fullName)}" loading="lazy" decoding="async" style="${imgStyle}" /></div>`
+        ? `<div class="portrait"><img src="${esc(ph.src)}" alt="${role} ${esc(p.fullName)}" loading="lazy" decoding="async" style="${imgStyle}" /></div>`
         : `<div class="portrait portrait--mono" aria-hidden="true"><span>${esc(initial)}</span></div>`;
-      return `<article class="person person--${key}">
+      // Chỉ để ảnh, không chú thích tên bên dưới (tên đã có ở trang bìa và thiệp mời)
+      return `<figure class="person person--${key}" aria-label="${role} ${esc(p.fullName)}">
         <div class="portrait-wrap">${portrait}</div>
-        <p class="eyebrow person__role">${role}${p.rank ? ` · ${esc(p.rank)}` : ""}</p>
-        <h3 class="person__name"><span class="person__sign">${esc(p.name)}</span><span class="person__full">${esc(p.fullName)}</span></h3>
-        ${p.bio ? `<p class="person__bio">${esc(p.bio)}</p>` : ""}
-      </article>`;
+      </figure>`;
     })
     .join(`<div class="couple__knot" aria-hidden="true"><span>囍</span></div>`);
 
@@ -412,7 +410,9 @@
   if (W.gifts?.enabled) {
     // Số tài khoản hiển thị theo nhóm 4 số cho dễ đọc; khi sao chép vẫn là số liền
     const group4 = (n) => String(n).replace(/\s+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-    const accounts = W.gifts.accounts || [];
+    // Thiệp nhà gái: QR cô dâu đứng trước; nhà trai (hoặc không ghi nhà): QR chú rể trước
+    const firstOf = side === "gai" ? "bride" : "groom";
+    const accounts = [...(W.gifts.accounts || [])].sort((a, b) => (b.person === firstOf) - (a.person === firstOf));
     // Tên file khi khách lưu ảnh QR: bỏ dấu cho dễ tìm trong máy
     const fileName = (a) => "QR-" + String(a.owner || a.bank || "mung-cuoi")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
