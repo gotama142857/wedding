@@ -157,12 +157,11 @@ window.WEDDING = {
     },
   ],
 
-  // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
-  // Ảnh dọc, ảnh ngang đều được. Để trống [] → ẩn cả phần Album.
+  // Album: ảnh chiếu lần lượt trong lòng cổng cưới, theo đúng thứ tự dưới đây.
+  // Chỉ dùng ảnh DỌC (lòng cổng dọc, ảnh ngang sẽ bị cắt mất hai bên). Để trống [] → ẩn cả phần Album.
   gallery: [
-    IMG.bienDiDao, IMG.studioDung2, IMG.hoMayOm, IMG.phongDenChum, IMG.bienBeNhau, IMG.coDatTay,
-    IMG.studioNgoi, IMG.bienGioHoa, IMG.phongVomHon, IMG.hoCoDung, IMG.bienCanMat, IMG.studioCuoi,
-    IMG.coHon, IMG.phongHon, IMG.bienNgamSong, IMG.hoVoanBay, IMG.studioTungHoa, IMG.bienNhinNhau,
+    IMG.studioDung2, IMG.phongDenChum, IMG.bienBeNhau, IMG.studioNgoi, IMG.bienGioHoa, IMG.phongVomHon,
+    IMG.bienCanMat, IMG.studioCuoi, IMG.coHon, IMG.phongHon, IMG.hoVoanBay, IMG.studioTungHoa,
     IMG.phongCuoi, IMG.bienGioHoa2, IMG.coDiDao, IMG.phongDenChumDung, IMG.studioVayTay, IMG.bienVoanBay,
   ],
 
