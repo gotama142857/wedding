@@ -562,11 +562,12 @@
     const nextBtn = $("#musicNext");
     const titleEl = $("#musicTitle");
     let list = (M.playlist?.length ? M.playlist : M.src ? [{ src: M.src }] : []).filter((t) => t && t.src);
-    if (!M.enabled || !list.length) return { start() {}, duck() {}, resume() {} };
+    if (!M.enabled || !list.length) return { start() {}, prime() {}, hold() {}, resume() {} };
     if (M.shuffle) list = [...list].sort(() => Math.random() - 0.5);
 
     const volume = Math.min(1, Math.max(0, M.volume ?? 0.6));
-    let idx = 0, wantPlay = false, failures = 0, fadeTimer, titleTimer;
+    // held = đang nhường cho giọng đọc lời mời; live = nhạc đã thật sự được cho phát (không còn là lần mở khoá im lặng)
+    let idx = 0, wantPlay = false, held = false, live = false, failures = 0, fadeTimer, titleTimer;
 
     nextBtn.hidden = list.length < 2;
     audio.loop = list.length === 1;
@@ -594,6 +595,9 @@
     }
     async function play() {
       wantPlay = true;
+      held = false;
+      live = true;
+      audio.muted = false;
       if (!audio.src) load(idx);
       try {
         audio.volume = 0;
@@ -609,7 +613,10 @@
     // iPhone chỉ cho một nguồn tiếng phát tại một lúc: khi giọng đọc lời mời
     // bắt đầu, máy tự dừng nhạc nền. Gọi hàm này để phát tiếp nếu khách chưa tắt.
     function resume() {
-      if (!wantPlay || !audio.paused) return;
+      if (!wantPlay || held) return;
+      live = true;
+      audio.muted = false;
+      if (!audio.paused) return fade(volume, 1500);
       try { audio.volume = 0; } catch {}
       const p = audio.play();
       if (p && p.then) p.then(() => fade(volume, 1500), () => waitTap());
@@ -628,7 +635,7 @@
     }
     function next() { load(idx + 1); if (wantPlay) play(); }
 
-    audio.addEventListener("playing", () => { failures = 0; setUI(true); showTitle(); });
+    audio.addEventListener("playing", () => { if (!live) return; failures = 0; setUI(true); showTitle(); });
     // Nút nhạc luôn khớp với việc nhạc có đang kêu thật hay không
     audio.addEventListener("pause", () => setUI(false));
     audio.addEventListener("ended", () => !audio.loop && next());
@@ -641,7 +648,7 @@
     nextBtn.addEventListener("click", () => { wantPlay = true; next(); });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) audio.pause();
-      else if (wantPlay) audio.play().catch(() => {});
+      else if (wantPlay && live && !held) audio.play().catch(() => {});
     });
 
     return {
@@ -649,13 +656,25 @@
         box.hidden = false;
         if (M.autoplay !== false) play();
       },
-      // Nhỏ nhạc lại khi có giọng đọc, đọc xong thì trả về như cũ
-      // (nếu máy đã tự dừng nhạc trong lúc đọc thì phát tiếp)
-      duck(on) {
-        if (!wantPlay) return;
-        if (!on && audio.paused) return resume();
-        if (audio.paused) return;
-        fade(on ? volume * 0.25 : volume, on ? 600 : 1500);
+      // Gọi ngay trong lúc khách bấm mở thiệp: chỉ "mở khoá" nhạc (phát im lặng rồi dừng liền)
+      // để iPhone cho phát sau, chưa cho nhạc kêu. Nhạc bắt đầu khi lời mời đọc xong (resume).
+      prime() {
+        box.hidden = false;
+        if (M.autoplay === false) return;
+        wantPlay = true;
+        if (!audio.src) load(idx);
+        audio.muted = true;
+        try { audio.volume = 0; } catch {}
+        const p = audio.play();
+        const stop = () => { if (!live) { audio.pause(); try { audio.currentTime = 0; } catch {} } audio.muted = false; };
+        if (p && p.then) p.then(stop, () => (audio.muted = false)); else stop();
+      },
+      // Giọng đọc lời mời bắt đầu → dừng hẳn nhạc (iPhone không cho chỉnh nhỏ âm lượng);
+      // đọc xong → phát nhạc (lần đầu, hoặc phát tiếp nếu khách chưa tắt)
+      hold(on) {
+        held = !!on;
+        if (on) { if (!audio.paused) fade(0, 400, () => held && audio.pause()); }
+        else resume();
       },
       resume,
     };
@@ -706,7 +725,7 @@
           { kind: "text", text: fam ? `đến dự ${fam.ceremony} của` : "đến chung vui trong ngày cưới của" },
           { kind: "couple", text: `${first.name} & ${second.name}`, say: `${first.name} và ${second.name}` },
         ],
-        onSpeak: (on) => music.duck(on),
+        onSpeak: (on) => music.hold(on),
         onDone: enterSite,
       })
     : null;
@@ -748,8 +767,9 @@
     try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
     // Mọi thứ có tiếng phải được gọi ngay trong lúc bấm thì iPhone mới cho phát
     if (fireworks) fireworks.unlock();
-    music.start();
-    if (greeting) greeting.prime();
+    // Có màn chào: nhạc chỉ được mở khoá, đợi lời mời đọc xong mới phát (không chồng lên giọng đọc)
+    if (greeting) { music.prime(); greeting.prime(); }
+    else music.start();
     if (fireworks) setTimeout(() => fireworks.show(), 450); // bắn khi con dấu vừa vỡ, nắp thiệp lật lên
 
     // Đợi thiệp rút ra và hiện tên khách một nhịp rồi mới sang màn chào
