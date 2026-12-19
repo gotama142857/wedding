@@ -5,7 +5,7 @@
       "maxDuration": 20
     },
     "api/page.py": {
-      "includeFiles": "index.html",
+      "includeFiles": "{index.html,js/config.js}",
       "maxDuration": 10
     }
   },
