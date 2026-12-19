@@ -158,12 +158,10 @@ window.WEDDING = {
   ],
 
   // Album: tất cả ảnh trên một dải cuộn ngang, theo đúng thứ tự dưới đây.
-  // Ảnh dọc, ảnh ngang đều được. Để trống [] → ẩn cả phần Album.
+  // Hiện chỉ dùng 10 ảnh dọc. Để trống [] → ẩn cả phần Album.
   gallery: [
-    IMG.bienDiDao, IMG.studioDung2, IMG.hoMayOm, IMG.phongDenChum, IMG.bienBeNhau, IMG.coDatTay,
-    IMG.studioNgoi, IMG.bienGioHoa, IMG.phongVomHon, IMG.hoCoDung, IMG.bienCanMat, IMG.studioCuoi,
-    IMG.coHon, IMG.phongHon, IMG.bienNgamSong, IMG.hoVoanBay, IMG.studioTungHoa, IMG.bienNhinNhau,
-    IMG.phongCuoi, IMG.bienGioHoa2, IMG.coDiDao, IMG.phongDenChumDung, IMG.studioVayTay, IMG.bienVoanBay,
+    IMG.studioDung2, IMG.bienBeNhau, IMG.phongDenChum, IMG.bienGioHoa, IMG.studioNgoi,
+    IMG.coHon, IMG.phongVomHon, IMG.bienCanMat, IMG.hoVoanBay, IMG.studioTungHoa,
   ],
 
   rsvp: {
