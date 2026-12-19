@@ -107,11 +107,8 @@ window.WEDDING = {
   // Ảnh nền cho từng khối. Để "" để dùng nền màu như cũ.
   backgrounds: {
     opening: IMG.bienDiDao,                                          // màn mở thiệp (làm mờ)
-    quote: { src: IMG.hoMayOm, mobile: IMG.hoVoanBay, pos: "50% 50%" }, // dải trích dẫn
     footer: { src: IMG.hoTroiXanh, pos: "50% 60%" },                   // chân trang (phủ đỏ sẫm)
   },
-
-  quote: "Yêu nhau không phải là nhìn nhau, mà là cùng nhau nhìn về một hướng.",
 
   // host: "trai" | "gai" | "chung" (sự kiện chung hiện cho khách của cả hai nhà)
   // main: true → sự kiện chính của nhà đó (dùng cho ngày trên thiệp)
@@ -180,8 +177,9 @@ window.WEDDING = {
   gifts: {
     enabled: true,
     accounts: [
-      { owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "0123456789", qr: "" },
-      { owner: "Hồ Thị Hiền", bank: "Techcombank", number: "9876543210", qr: "" },
+      // number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét được mã QR)
+      { owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-chong.png" },
+      { owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-vo.png" },
     ],
   },
 

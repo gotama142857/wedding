@@ -61,11 +61,6 @@
     dateDots: dateDots(mainDate),
     lunar: esc(mainLunar ? `( ${mainLunar} )` : ""),
     inviteText: fam ? `tới dự ${esc(fam.ceremony)} của con chúng tôi` : "tới dự lễ thành hôn của chúng tôi",
-    // Câu trích dẫn: ngắt dòng sau dấu phẩy để chia thành các vế cân đối
-    quote: String(W.quote || "")
-      .split(/(?<=,)\s+/)
-      .map((l) => `<span class="photo-band__line">${esc(l)}</span>`)
-      .join(" "),
     rsvpDeadline: esc(W.rsvp.deadline),
     // Chữ chạy vòng quanh con dấu ngày cưới ở trang bìa
     stampText: esc(`${md.weekday} • ${md.day} . ${md.month} . ${md.year} • Save the date •`.toLocaleUpperCase("vi")),
@@ -169,7 +164,6 @@
     .map((key) => {
       const p = W[key];
       const role = key === "groom" ? "Chú rể" : "Cô dâu";
-      const f = W.families?.[key === "groom" ? "trai" : "gai"];
       const initial = [...((p.name || "").trim().split(/\s+/).pop() || " ")][0];
       // Ảnh: chuỗi hoặc { src, pos, zoom } — zoom phóng to quanh điểm pos để cắt riêng một người
       const ph = toPhoto(p.photo);
@@ -183,7 +177,6 @@
         <div class="portrait-wrap">${portrait}</div>
         <p class="eyebrow person__role">${role}${p.rank ? ` · ${esc(p.rank)}` : ""}</p>
         <h3 class="person__name"><span class="person__sign">${esc(p.name)}</span><span class="person__full">${esc(p.fullName)}</span></h3>
-        ${f ? `<p class="person__rank">Con ông ${esc(f.father.replace(/^Ông\s+/i, ""))} &amp; bà ${esc(f.mother.replace(/^Bà\s+/i, ""))}</p>` : ""}
         ${p.bio ? `<p class="person__bio">${esc(p.bio)}</p>` : ""}
       </article>`;
     })
@@ -424,12 +417,12 @@
         (a, i) => `<div class="gift" style="--i:${i}">
           <div class="gift__card">
             <div class="gift__top"><span class="gift__bank">${esc(a.bank)}</span><span class="gift__chip" aria-hidden="true"></span></div>
-            <p class="gift__number">${esc(group4(a.number))}</p>
+            ${a.number ? `<p class="gift__number">${esc(group4(a.number))}</p>` : ""}
             <p class="gift__owner">${esc(a.owner)}</p>
           </div>
           <div class="gift__pocket" aria-hidden="true"></div>
-          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)}" loading="lazy" />` : ""}
-          <button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>
+          ${a.qr ? `<img class="gift__qr" src="${esc(a.qr)}" alt="Mã QR ${esc(a.bank)} của ${esc(a.owner)}" loading="lazy" />` : ""}
+          ${a.number ? `<button class="btn btn--sm gift__copy" data-copy="${esc(a.number)}" data-bank="${esc(a.bank)}">Sao chép số tài khoản</button>` : ""}
         </div>`
       )
       .join("");
@@ -781,44 +774,6 @@
     }, enterAt);
     setTimeout(() => opening.classList.add("is-gone"), enterAt + (reduceMotion ? 0 : 1000));
   });
-
-  // ============================================================
-  //  Dải trích dẫn: ghim lại khi cuộn tới, chữ 囍 tự vẽ nét,
-  //  câu trích dẫn sáng dần từng từ theo nhịp cuộn, cuối cùng hiện chữ ký
-  // ============================================================
-  (function initQuote() {
-    const band = $("#quoteBand");
-    if (!band) return;
-    const han = $(".qb__han text", band);
-    // Tách câu thành từng từ (giữ nguyên cách ngắt dòng theo vế)
-    let n = 0;
-    $$(".photo-band__line", band).forEach((line) => {
-      line.innerHTML = line.textContent.trim().split(/\s+/)
-        .map((w) => `<span class="qw" style="--i:${n++}">${esc(w)}</span>`).join(" ");
-    });
-    const words = $$(".qw", band);
-    if (reduceMotion || !words.length) { band.classList.add("is-static"); return; }
-    band.classList.add("is-pinned");
-
-    const len = 600; // độ dài nét chữ 囍 (khớp stroke-dasharray trong CSS)
-    let raf = 0;
-    function update() {
-      raf = 0;
-      const r = band.getBoundingClientRect();
-      const span = band.offsetHeight - innerHeight;
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
-      band.style.setProperty("--qp", p.toFixed(4));
-      // 0 → 0,18: vẽ chữ 囍 · 0,12 → 0,78: từng từ sáng lên · sau 0,8: chữ ký
-      han.style.strokeDashoffset = (len * (1 - Math.min(1, p / 0.18))).toFixed(1);
-      band.classList.toggle("is-drawn", p > 0.16);
-      words.forEach((w, i) => w.classList.toggle("is-lit", p > 0.12 + (0.66 * i) / words.length));
-      band.classList.toggle("is-signed", p > 0.8);
-    }
-    const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    update();
-  })();
 
   // ============================================================
   //  Hiện dần khi cuộn

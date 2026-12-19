@@ -49,7 +49,8 @@
         // Lần đầu (ngay trong lúc khách bấm): tạo và "mở khoá" bộ phát tiếng
         if (!ctx) {
           try {
-            ctx = new AC();
+            // Dùng chung bộ phát tiếng với pháo hoa (fireworks.js): mỗi trang chỉ một bộ
+            ctx = window.__weddingAC || (window.__weddingAC = new AC());
             gain = ctx.createGain();
             gain.gain.value = r._m ? 0 : 1;
             gain.connect(ctx.destination);

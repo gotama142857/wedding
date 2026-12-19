@@ -677,7 +677,6 @@ body.is-opened .split .ch {
 .person__name { margin: 0; display: grid; gap: 0.1rem; }
 .person__sign { font: 400 clamp(2rem, 6.4vw, 3.2rem)/1.15 var(--f-script); color: var(--red); }
 .person__full { font: 500 10.5px/1.4 var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; color: var(--ink); }
-.person__rank { margin: 0.55rem auto 0; font: italic 400 clamp(0.9rem, 2.6vw, 1.02rem)/1.45 var(--f-display); color: var(--muted); max-width: 300px; }
 .person__bio { margin: 0.5rem auto 0; color: var(--muted); max-width: 300px; font-size: 13.5px; line-height: 1.6; }
 @media (max-width: 600px) {
   .portrait-wrap { margin-bottom: 1rem; }
@@ -692,7 +691,7 @@ body.is-opened .split .ch {
   .portrait img { transform: scale(var(--zoom, 1)); }
 }
 /* ============================================================
-   ẢNH NỀN (dùng chung) & DẢI ẢNH TRÍCH DẪN
+   ẢNH NỀN (dùng chung)
    ============================================================ */
 .hero__media, .opening__bg, .band-bg {
   background-image: var(--bg-d); background-size: cover; background-repeat: no-repeat;
@@ -701,64 +700,6 @@ body.is-opened .split .ch {
 .band-bg { position: absolute; inset: -14% 0; z-index: 0; translate: 0 var(--py, 0px); will-change: translate; }
 .band-bg::after { content: ""; position: absolute; inset: 0; }
 .has-bg > :not(.band-bg):not(.opening__bg) { position: relative; z-index: 1; }
-
-.photo-band {
-  position: relative; z-index: 1; color: #fff; text-align: center;
-  background: radial-gradient(120% 140% at 50% 0%, var(--red-2) 0%, var(--red) 45%, var(--red-deep) 100%);
-}
-/* Ghim: dải cao 230svh, phần hiển thị dính ở màn hình trong lúc cuộn qua */
-.photo-band.is-pinned { height: 230svh; }
-.qb__pin {
-  position: relative; overflow: hidden; display: grid; place-items: center;
-  min-height: clamp(420px, 70vh, 640px); padding: 4rem 1.5rem;
-}
-.photo-band.is-pinned .qb__pin { position: sticky; top: 0; height: 100svh; min-height: 0; }
-/* Ảnh nền lùi dần ra xa theo nhịp cuộn (--qp: 0 → 1) */
-.photo-band .band-bg {
-  inset: 0; translate: none;
-  transform: scale(calc(1.2 - var(--qp, 0) * 0.2));
-  transform-origin: 50% 60%; will-change: transform;
-}
-.photo-band .band-bg::after {
-  background:
-    radial-gradient(70% 60% at 50% 50%, rgba(25, 6, 8, 0.5), rgba(25, 6, 8, 0.15) 80%),
-    linear-gradient(180deg, rgba(25, 6, 8, 0.45), rgba(25, 6, 8, 0.6));
-}
-.photo-band__content { position: relative; margin: 0 auto; width: 100%; max-width: 760px; }
-
-/* Chữ 囍 tự vẽ nét rồi phủ nhũ */
-.qb__han { display: block; width: clamp(64px, 12vw, 92px); margin: 0 auto; overflow: visible; }
-.qb__han text {
-  font: 400 82px/1 var(--f-han);
-  fill: transparent; stroke: var(--gold-2); stroke-width: 0.9;
-  stroke-dasharray: 600; stroke-dashoffset: 600;
-  transition: fill 1.2s var(--ease);
-}
-.photo-band.is-drawn .qb__han text { fill: rgba(243, 223, 166, 0.9); }
-
-/* Câu trích dẫn: từng từ sáng dần */
-.photo-band__quote {
-  margin: clamp(1.4rem, 4vw, 2.2rem) auto 0;
-  font: italic 400 clamp(1.7rem, 4.6vw, 3rem)/1.4 var(--f-display); letter-spacing: 0.005em;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
-}
-.photo-band__line { display: block; text-wrap: balance; }
-.qw { display: inline-block; opacity: 0.16; filter: blur(1.5px); transform: translateY(0.12em); transition: opacity 0.7s var(--ease), filter 0.7s var(--ease), transform 0.9s var(--ease); }
-.qw.is-lit { opacity: 1; filter: none; transform: none; }
-
-/* Chữ ký hai người */
-.photo-band__sign {
-  margin: clamp(1.4rem, 4vw, 2.2rem) 0 0;
-  font: 400 clamp(2rem, 6vw, 3.2rem)/1.1 var(--f-script); color: var(--gold-2);
-  opacity: 0; transform: translateY(14px); clip-path: inset(0 100% 0 0);
-  transition: opacity 0.8s var(--ease), transform 1s var(--ease), clip-path 1.6s var(--ease);
-}
-.photo-band.is-signed .photo-band__sign { opacity: 1; transform: none; clip-path: inset(0 0 0 0); }
-
-/* Không chạy hiệu ứng (tắt chuyển động): hiện đủ ngay */
-.photo-band.is-static .qw { opacity: 1; filter: none; transform: none; }
-.photo-band.is-static .qb__han text { stroke-dashoffset: 0; fill: rgba(243, 223, 166, 0.9); }
-.photo-band.is-static .photo-band__sign { opacity: 1; transform: none; clip-path: none; }
 
 /* ============================================================
    SỰ KIỆN
