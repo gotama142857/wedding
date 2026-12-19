@@ -170,7 +170,7 @@ window.WEDDING = {
     deadline: "25/12/2026",
     // Dán URL Web App của Google Apps Script (dạng https://script.google.com/macros/s/…/exec)
     // — xem hướng dẫn trong README.md. Để trống: chế độ demo, chỉ lưu tạm trong trình duyệt.
-    endpoint: "https://script.google.com/macros/s/AKfycbwcw6MOBxUIzTZCcL6qfTMwlyqmLxJmVx9JtB-vkUjrr_z2NfEr-hnNYJcaEUquWaeZwg/exec",
+    endpoint: "https://script.google.com/macros/s/AKfycbw0AV3sLYvx_SIcJFqfZCDaHGwoym7pmHFta9tHBuhNC2bl7nWjt9zZLQMX2sZh7FWy9A/exec",
   },
 
   gifts: {
@@ -178,7 +178,7 @@ window.WEDDING = {
     accounts: [
       // person: "groom" | "bride" (thiệp nhà gái hiện QR cô dâu trước, nhà trai hiện QR chú rể trước) · role: dòng nhỏ trên tên · number: số tài khoản (để "" thì ẩn dòng số và nút sao chép, khách vẫn quét / lưu được mã QR)
       { person: "groom", role: "Chú rể", owner: "Cao Tuấn Vũ", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-chong.png" },
-      { person: "bride", role: "Cô dâu", owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "", qr: "assets/images/qr/qr-vo.png" },
+      { person: "bride", role: "Cô dâu", owner: "Hồ Thị Hiền", bank: "Vietcombank", number: "1021049282", qr: "assets/images/qr/qr-vo.png" },
     ],
   },
 
